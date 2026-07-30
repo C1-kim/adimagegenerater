@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# 환경변수
+.env
+.env.local
+
+# 산출물
+output/
+*.png
+*.jpg
+!docs/**/*.png
+
+# 에디터
+.DS_Store
+.vscode/
+.idea/
+
+# 임시 작업 지시 파일 (커밋 금지)
+temp.txt

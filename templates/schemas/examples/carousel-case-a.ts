@@ -15,5 +15,7 @@ export const carouselCaseA: TemplateDef = templateDef.parse({
     headline: { kind: 'text', max: 24, lines: 2 },
     price: { kind: 'text', max: 16, lines: 1 },
     cta: { kind: 'enum', options: ['지금 구매', '더 알아보기'] },
+    // 선택 슬롯(required:false). 있으면 options 안의 값이어야 한다.
+    badge: { kind: 'enum', options: ['NEW', 'BEST', 'SALE'], required: false },
   },
 })

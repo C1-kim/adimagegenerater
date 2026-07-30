@@ -9,6 +9,10 @@ node_modules/
 dist/
 .vite/
 
+# 스키마 export 산출물은 SSOT로 커밋 대상 (자동 생성물, 직접 수정 금지)
+!templates/schemas/dist/
+!templates/schemas/dist/**
+
 # 환경변수
 .env
 .env.local

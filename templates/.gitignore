@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# 스키마 export 산출물은 SSOT로 커밋 대상 (자동 생성물, 직접 수정 금지)
+!schemas/dist/
+!schemas/dist/**
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

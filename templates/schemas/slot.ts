@@ -16,6 +16,8 @@ export const textSlot = z.object({
   min: z.number().int().nonnegative().optional(),
   /** 최대 줄 수. */
   lines: z.number().int().positive().default(1),
+  /** 필수 여부. 필수인데 값이 비면 렌더 에러. */
+  required: z.boolean().default(true),
 })
 
 /** 이미지 슬롯: 비율(ratio)과 초점(focal)을 지정한다. */
@@ -30,6 +32,8 @@ export const imageSlot = z.object({
       y: z.number().min(0).max(1),
     })
     .default({ x: 0.5, y: 0.5 }),
+  /** 필수 여부. */
+  required: z.boolean().default(true),
 })
 
 /** enum 슬롯: 허용된 옵션 중 하나만 받는다. */
@@ -37,6 +41,8 @@ export const enumSlot = z.object({
   kind: z.literal('enum'),
   /** 허용 옵션 목록. */
   options: z.array(z.string()).nonempty(),
+  /** 필수 여부. */
+  required: z.boolean().default(true),
 })
 
 /** 슬롯 타입 유니온. */

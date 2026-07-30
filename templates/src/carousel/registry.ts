@@ -1,11 +1,15 @@
 import type { ComponentType } from 'react'
-import { templateDef, type TemplateDef } from '../../schemas/slot'
+import type { TemplateDef } from '../../schemas/slot'
+import { carouselCaseA } from '../../schemas/examples/carousel-case-a'
+import { metaCaseA } from '../../schemas/examples/meta-case-a'
+import { googleVerticalA } from '../../schemas/examples/google-vertical-a'
 import TestTemplate from './TestTemplate'
 
 /**
  * 템플릿 케이스 레지스트리.
  *
  * 템플릿 id → { 정의(def), 컴포넌트 } 매핑의 단일 진입점.
+ * def는 templates/schemas/examples/ 를 그대로 참조한다(스키마가 단일 진실 원천).
  * 케이스를 추가할 때는 registry / schema / catalog 세 곳을 함께 갱신한다. (CLAUDE.md 규칙 7)
  */
 
@@ -24,27 +28,13 @@ export interface TemplateEntry {
 }
 
 /**
- * 스모크 테스트용 임시 케이스 정의.
- * 실제 피그마 디자인 전이므로 값은 플레이스홀더. (id는 URL과 맞춰 carousel_case_a)
- */
-const carouselCaseADef: TemplateDef = templateDef.parse({
-  id: 'carousel_case_a',
-  channel: 'carousel',
-  size: { w: 1080, h: 1080 },
-  useWhen: '(스모크 테스트) 슬롯 값을 텍스트로 렌더해 관통 캡처 확인',
-  slots: {
-    headline: { kind: 'text', max: 24, lines: 2 },
-    price: { kind: 'text', max: 16, lines: 1 },
-    cta: { kind: 'enum', options: ['지금 구매', '더 알아보기'] },
-  },
-})
-
-/**
  * id → 항목 매핑.
- * 현재는 스모크 테스트용 임시 컴포넌트 1개만 등록. (실제 케이스는 이후 추가)
+ * 현재 컴포넌트는 모두 스모크 테스트용 임시 TestTemplate. 실제 템플릿 이식 시 교체한다.
  */
 export const registry: Record<string, TemplateEntry> = {
-  carousel_case_a: { def: carouselCaseADef, component: TestTemplate },
+  carousel_case_a: { def: carouselCaseA, component: TestTemplate },
+  meta_case_a: { def: metaCaseA, component: TestTemplate },
+  google_vertical_a: { def: googleVerticalA, component: TestTemplate },
 }
 
 /** id로 항목을 찾는다. 없으면 undefined. */

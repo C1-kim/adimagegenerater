@@ -7,11 +7,13 @@ import { z } from 'zod'
  * 레이아웃·색상·폰트는 슬롯이 아니다. (CLAUDE.md 규칙 3, 4)
  */
 
-/** 텍스트 슬롯: 최대 글자 수(max)와 최대 줄 수(lines)를 강제한다. */
+/** 텍스트 슬롯: 최소·최대 글자 수와 최대 줄 수(lines)를 강제한다. */
 export const textSlot = z.object({
   kind: z.literal('text'),
   /** 최대 글자 수. 초과 시 렌더는 에러를 던진다. 임의 말줄임 금지. (규칙 5) */
   max: z.number().int().positive(),
+  /** 최소 글자 수(선택). 미만이면 렌더 에러. */
+  min: z.number().int().nonnegative().optional(),
   /** 최대 줄 수. */
   lines: z.number().int().positive().default(1),
 })
@@ -49,6 +51,16 @@ export type Slot = z.infer<typeof slot>
 export const channel = z.enum(['carousel', 'google', 'meta'])
 export type Channel = z.infer<typeof channel>
 
+/** 출력 이미지 포맷. */
+export const imageFormat = z.enum(['png', 'jpg'])
+export type ImageFormat = z.infer<typeof imageFormat>
+
+/** 픽셀 사이즈. */
+const pixelSize = z.object({
+  w: z.number().int().positive(),
+  h: z.number().int().positive(),
+})
+
 /**
  * 템플릿 정의 타입.
  * size는 스키마 값 그대로 렌더에 쓴다. 보정 금지. (규칙 6)
@@ -58,11 +70,14 @@ export const templateDef = z.object({
   id: z.string().min(1),
   /** 채널. */
   channel,
-  /** 렌더 사이즈(px). 반올림·보정 없이 그대로 사용. */
-  size: z.object({
-    w: z.number().int().positive(),
-    h: z.number().int().positive(),
-  }),
+  /** 렌더 사이즈(px). 반올림·보정 없이 그대로 사용. DSF 1.0이면 이게 최종 픽셀. */
+  size: pixelSize,
+  /** 출력 포맷. */
+  format: imageFormat,
+  /** 최대 파일 용량(KB, 선택). 초과 시 렌더 실패 처리. 임의 사이즈 축소 금지. */
+  maxFileSizeKB: z.number().int().positive().optional(),
+  /** 최소 허용 사이즈(선택, 참고용 메타). */
+  minSize: pixelSize.optional(),
   /** 이 케이스를 언제 쓰는지 사람이 읽는 사용 조건. */
   useWhen: z.string(),
   /** 슬롯 이름 → 슬롯 정의. */

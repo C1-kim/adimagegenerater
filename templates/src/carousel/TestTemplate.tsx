@@ -1,3 +1,4 @@
+// TEMP: 스모크 테스트용 임시 컴포넌트. 실제 템플릿 이식 시 제거.
 import type { TemplateProps } from './registry'
 
 /**

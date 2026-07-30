@@ -12,7 +12,10 @@ import { getTemplate } from './carousel/registry'
  * 지금은 슬롯 값을 텍스트로 나열하는 수준까지만. (실제 템플릿 렌더는 범위 밖)
  */
 
-/** 캡처 대상 노드의 고정 id. api/renderer.py의 셀렉터와 일치시킬 것. */
+/**
+ * 에러/미등록 폴백 상태에서 쓰는 노드 id.
+ * 정상 캡처 대상은 템플릿 컴포넌트가 만드는 #capture-root 다 (api/renderer.py 셀렉터와 일치).
+ */
 export const RENDER_NODE_ID = 'render-node'
 
 interface ParsedQuery {
@@ -77,11 +80,13 @@ export default function RenderRoute() {
     )
   }
 
-  // 등록된 경우: 실제 컴포넌트 렌더. (컴포넌트 구현은 범위 밖이나 배선은 준비)
+  // 등록된 경우: 실제 컴포넌트 렌더.
+  // 캡처 대상 노드(#capture-root)는 템플릿 컴포넌트가 스키마 size로 직접 만든다.
+  // renderer.py 는 #capture-root 를 캡처하므로 여기 wrapper 스타일은 캡처에 영향 없다.
   const Template = entry.component
   return (
-    <div id={RENDER_NODE_ID} style={nodeStyle} data-state="ready">
-      <Template data={data ?? {}} />
+    <div data-state="ready">
+      <Template data={data ?? {}} size={entry.def.size} />
     </div>
   )
 }

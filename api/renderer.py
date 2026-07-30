@@ -14,8 +14,9 @@ from urllib.parse import urlencode
 
 from playwright.async_api import async_playwright
 
-# RenderRoute.tsx의 RENDER_NODE_ID와 반드시 일치시킬 것.
-RENDER_NODE_SELECTOR = "#render-node"
+# 템플릿 컴포넌트가 만드는 캡처 노드. 스키마 size가 인라인으로 걸린 노드다.
+# TestTemplate.tsx / 실제 템플릿의 루트 id="capture-root" 와 반드시 일치시킬 것.
+RENDER_NODE_SELECTOR = "#capture-root"
 
 
 @dataclass

@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+from .policy import check_text_value
+
 
 class ValidationError(ValueError):
     """슬롯 검증 실패."""
@@ -64,6 +66,8 @@ def validate_slots(schema: dict, data: dict) -> None:
 
         if kind == "text":
             text = str(value)
+            # 플랫폼 정책 검증(이모지/특수기호·금칙어). 위반 시 PolicyViolation 전파.
+            check_text_value(text, name)
             length = len(text)  # 공백 포함, 코드포인트 기준
             max_len = spec["max"]
             if length > max_len:

@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+from .policy import PolicyViolation
 from .renderer import RenderConfig, RenderError, render_to_png
 from .schema_loader import SchemaNotFound, load_schema
 from .validation import ValidationError, validate_slots
@@ -66,10 +67,10 @@ async def render(req: RenderRequest) -> RenderResponse:
     fmt = schema["format"]
     max_kb = schema.get("maxFileSizeKB")
 
-    # 1. 슬롯 검증 (기준: 스키마). 실패 시 렌더하지 않는다. (규칙 5)
+    # 1. 슬롯 검증 + 정책 검증 (기준: 스키마 + policy). 실패 시 렌더하지 않는다. (규칙 5)
     try:
         validate_slots(schema, req.data)
-    except ValidationError as e:
+    except (ValidationError, PolicyViolation) as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
 
     # 2. 렌더

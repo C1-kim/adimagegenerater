@@ -34,26 +34,12 @@ except ImportError:  # 스크립트로 직접 실행한 경우
     from api.validation import ValidationError, validate_slots
 
 
-# 스모크 테스트 입력: 대상 id와 가짜 슬롯 데이터만 지정한다.
-# size/format/max_kb 는 스키마에서 읽으므로 여기 하드코딩하지 않는다.
-CASES = [
-    {
-        "id": "carousel_case_a",
-        "data": {"headline": "스모크 캐러셀", "price": "₩19,900", "cta": "지금 구매"},
-    },
-    {
-        "id": "meta_case_a",
-        "data": {
-            "headline": "스모크 메타 광고",
-            "body": "이것은 메타 광고 본문 플레이스홀더입니다. 최소 50자 이상을 채우기 위한 예시 문장을 넣습니다.",
-            "cta": "더 알아보기",
-        },
-    },
-    {
-        "id": "google_vertical_a",
-        "data": {"headline": "스모크 구글 세로", "body": "9:16 세로형 소재 본문 예시", "cta": "설치하기"},
-    },
-]
+# 스모크 테스트 입력: 대상 template id와 가짜 슬롯 데이터만 지정한다.
+# size/format/max_kb 는 스키마(dist json)에서 읽으므로 여기 하드코딩하지 않는다.
+#
+# 현재 렌더 대상 캐러셀 카드 템플릿은 피그마 마스터 대기로 비어 있다.
+# 마스터 확정 후 export된 템플릿 id와 가짜 데이터를 아래에 등록한다.
+CASES: list[dict] = []
 
 
 async def main() -> int:

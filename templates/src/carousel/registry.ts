@@ -1,16 +1,13 @@
 import type { ComponentType } from 'react'
 import type { TemplateDef } from '../../schemas/slot'
-import { carouselCaseA } from '../../schemas/examples/carousel-case-a'
-import { metaCaseA } from '../../schemas/examples/meta-case-a'
-import { googleVerticalA } from '../../schemas/examples/google-vertical-a'
-import TestTemplate from './TestTemplate'
 
 /**
- * 템플릿 케이스 레지스트리.
+ * 템플릿(캐러셀 카드) 레지스트리.
  *
  * 템플릿 id → { 정의(def), 컴포넌트 } 매핑의 단일 진입점.
- * def는 templates/schemas/examples/ 를 그대로 참조한다(스키마가 단일 진실 원천).
- * 케이스를 추가할 때는 registry / schema / catalog 세 곳을 함께 갱신한다. (CLAUDE.md 규칙 7)
+ * 캐러셀 카드 컴포넌트/스키마는 피그마 마스터 확정 후 구현한다(현재 비어 있음).
+ * 참고: 캐러셀 구조 명세는 docs/carousel-structure.md.
+ * 케이스 추가 시 registry / schema / catalog 세 곳을 함께 갱신한다. (CLAUDE.md 규칙 7)
  */
 
 /** 템플릿 컴포넌트가 받는 props. 슬롯 값과 렌더 사이즈만 받는다(레이아웃 변경 금지). */
@@ -29,13 +26,9 @@ export interface TemplateEntry {
 
 /**
  * id → 항목 매핑.
- * 현재 컴포넌트는 모두 스모크 테스트용 임시 TestTemplate. 실제 템플릿 이식 시 교체한다.
+ * 현재 등록된 템플릿 없음 (피그마 마스터 대기).
  */
-export const registry: Record<string, TemplateEntry> = {
-  carousel_case_a: { def: carouselCaseA, component: TestTemplate },
-  meta_case_a: { def: metaCaseA, component: TestTemplate },
-  google_vertical_a: { def: googleVerticalA, component: TestTemplate },
-}
+export const registry: Record<string, TemplateEntry> = {}
 
 /** id로 항목을 찾는다. 없으면 undefined. */
 export function getTemplate(id: string): TemplateEntry | undefined {

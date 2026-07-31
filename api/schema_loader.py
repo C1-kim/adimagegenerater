@@ -42,3 +42,14 @@ def load_index() -> list[dict]:
     if not path.exists():
         raise SchemaNotFound(f"index.json 없음: {path}")
     return json.loads(path.read_text(encoding="utf-8")).get("templates", [])
+
+
+@lru_cache(maxsize=1)
+def load_formats() -> dict:
+    """formats.json 의 formats(포맷 id → 출력 규격) dict를 반환한다."""
+    path = _DIST_DIR / "formats.json"
+    if not path.exists():
+        raise SchemaNotFound(
+            f"formats.json 없음: {path} (pnpm run export:schemas 실행 필요)"
+        )
+    return json.loads(path.read_text(encoding="utf-8")).get("formats", {})

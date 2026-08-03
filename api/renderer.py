@@ -126,8 +126,20 @@ async def render_to_png(
             node = page.locator(RENDER_NODE_SELECTOR)
             await node.wait_for(state="visible", timeout=config.timeout_ms)
 
-            # 폰트 로딩 완료를 명시적으로 대기 (document.fonts.ready).
-            await page.evaluate("() => document.fonts.ready")
+            # 폰트 로딩 완료 대기.
+            # SUIT Variable(웹폰트)을 명시적으로 로드 요청한 뒤 fonts.ready 까지 대기한다.
+            # (사용 중인 typo 스타일의 대표 weight/size로 로드를 트리거)
+            await page.evaluate(
+                """async () => {
+                  const specs = [
+                    '800 140px "SUIT Variable"',
+                    '700 74px "SUIT Variable"',
+                    '800 82px "SUIT Variable"',
+                  ];
+                  try { await Promise.all(specs.map((s) => document.fonts.load(s))); } catch (e) {}
+                  await document.fonts.ready;
+                }"""
+            )
 
             # 항상 PNG로 캡처한 뒤, 스키마 포맷으로 인코딩·저장한다.
             png_bytes = await node.screenshot()

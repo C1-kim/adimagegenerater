@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react'
 import type { TemplateDef } from '../../schemas/slot'
+import { smokeTokens } from '../../schemas/examples/_smoke-tokens'
+import TestTemplate from './TestTemplate'
 
 /**
  * 템플릿(캐러셀 카드) 레지스트리.
@@ -26,9 +28,12 @@ export interface TemplateEntry {
 
 /**
  * id → 항목 매핑.
- * 현재 등록된 템플릿 없음 (피그마 마스터 대기).
+ * 실제 캐러셀 템플릿은 피그마 마스터 대기.
+ * 현재는 토큰 배선 확인용 TEMP 스모크 항목만 등록(실제 템플릿 구현 시 제거).
  */
-export const registry: Record<string, TemplateEntry> = {}
+export const registry: Record<string, TemplateEntry> = {
+  smoke_tokens: { def: smokeTokens, component: TestTemplate },
+}
 
 /** id로 항목을 찾는다. 없으면 undefined. */
 export function getTemplate(id: string): TemplateEntry | undefined {

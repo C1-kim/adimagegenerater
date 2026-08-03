@@ -78,6 +78,14 @@ curl -X POST http://localhost:8000/render \
 
 > 백엔드가 렌더할 때 프론트엔드 개발 서버(`TEMPLATE_SERVER_URL`)가 떠 있어야 한다.
 
+## 디자인 토큰 & 폰트
+
+- 디자인 값(색상/간격/타이포)은 `tokens/tokens.json`(피그마 추출본)이 SSOT.
+  `pnpm run build:tokens` 로 `templates/src/tokens.css`(CSS 변수 + `.typo-*` 유틸)를 생성한다.
+  컴포넌트는 hex·px 하드코딩 없이 이 변수/클래스만 사용한다.
+- 폰트 **SUIT Variable**은 CDN 웹폰트로 로드한다(로컬 폰트 파일 없음).
+  따라서 **렌더 환경에 인터넷 접근이 필요**하다. 오프라인이면 대체(fallback) 폰트로 렌더된다.
+
 ## 현재 상태 (스켈레톤)
 
 - 슬롯 검증(`validate_slots`)은 흐름만 잡힌 스텁 — 스키마 기준 검증 미연동

@@ -37,9 +37,14 @@ except ImportError:  # 스크립트로 직접 실행한 경우
 # 스모크 테스트 입력: 대상 template id와 가짜 슬롯 데이터만 지정한다.
 # size/format/max_kb 는 스키마(dist json)에서 읽으므로 여기 하드코딩하지 않는다.
 #
-# 현재 렌더 대상 캐러셀 카드 템플릿은 피그마 마스터 대기로 비어 있다.
-# 마스터 확정 후 export된 템플릿 id와 가짜 데이터를 아래에 등록한다.
-CASES: list[dict] = []
+# 실제 캐러셀 카드 템플릿은 피그마 마스터 대기.
+# 현재는 토큰 배선 확인용 TEMP 스모크 케이스만(실제 템플릿 구현 시 교체).
+CASES: list[dict] = [
+    {
+        "id": "smoke_tokens",
+        "data": {"headline": "토큰 배선 확인", "price": "₩19,900", "cta": "지금 구매"},
+    },
+]
 
 
 async def main() -> int:

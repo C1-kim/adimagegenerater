@@ -1,3 +1,6 @@
+/* SUIT Variable 웹폰트 (CDN). 로컬 폰트 파일에 의존하지 않는다. 렌더 환경에 인터넷 접근 필요. */
+@import url('https://cdn.jsdelivr.net/gh/sunn-us/SUIT/fonts/variable/woff2/SUIT-Variable.css');
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;

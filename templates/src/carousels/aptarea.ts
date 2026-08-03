@@ -63,7 +63,6 @@ export const aptareaConfig: CarouselConfig = {
   ending: {
     illustration: aptareaEndingIllust,
     headline: '더 많은 단지 정보를\n보고싶다면 리치고에서',
-    subtitle: '프로필 링크 Click하여 확인해보세요!',
-    buttonText: '리치고 경매 분석 보기',
+    buttonText: '리치고 단지 분석 보기',
   },
 }

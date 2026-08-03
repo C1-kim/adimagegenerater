@@ -195,11 +195,11 @@ export function parseMd(md: string): ParseResult {
       illustration: ENDING_ILLUST[template],
       // copy 배열 전체 = 다중행 헤드라인
       headline: copy.join('\n'),
-      // 서브타이틀은 MD가 주면 사용, 없으면 고정 CTA 문구(템플릿 요소)
+      // 서브타이틀은 Figma에서 제거됨. MD가 명시할 때만 렌더(기본 없음).
       subtitle:
         typeof en.subtitle === 'string' && en.subtitle.trim() !== ''
           ? asString(en.subtitle, 'ending.subtitle')
-          : '프로필 링크 Click하여 확인해보세요!',
+          : undefined,
       buttonText: asString(en.buttonText, 'ending.buttonText'),
     },
   }

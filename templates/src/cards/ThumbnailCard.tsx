@@ -16,7 +16,7 @@ import type { CardCommon, ThumbnailData } from './types'
 export interface ThumbnailCardProps extends CardCommon, ThumbnailData {}
 
 // Figma 배지 오프셋(right/top). top은 균등(222) → flex column gap 40. right는 스태거.
-const BADGE_MARGIN_RIGHT = [334, 0, 194.5] // (각 배지 right - 최소 right 196)
+const BADGE_MARGIN_RIGHT = [334, 0, 288.5] // (각 배지 right 530/196/484.5 - 최소 196)
 
 export default function ThumbnailCard({
   theme,
@@ -48,7 +48,7 @@ export default function ThumbnailCard({
             없으면 중앙 정렬(미래가격). 데이터(badges)에 따라 두 Figma 썸네일에 대응. */}
         {badges.length > 0 ? (
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', height: 880, paddingLeft: 200, width: '100%', boxSizing: 'border-box' }}>
-            <img src={illustration} alt="" width={1496} height={838} style={{ objectFit: 'cover', flexShrink: 0 }} />
+            <img src={illustration} alt="" width={1311} height={851} style={{ objectFit: 'contain', flexShrink: 0 }} />
             <div style={{ position: 'absolute', top: 124, right: 196, display: 'flex', flexDirection: 'column', gap: 40, alignItems: 'flex-end' }}>
               {badges.slice(0, 3).map((text, i) => (
                 <div key={text} style={{ marginRight: BADGE_MARGIN_RIGHT[i] ?? 0 }}>
@@ -59,7 +59,7 @@ export default function ThumbnailCard({
           </div>
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 880, width: '100%' }}>
-            <img src={illustration} alt="" width={1226} height={838} style={{ objectFit: 'cover', flexShrink: 0 }} />
+            <img src={illustration} alt="" width={1475} height={880} style={{ objectFit: 'contain', flexShrink: 0 }} />
           </div>
         )}
 

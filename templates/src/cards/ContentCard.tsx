@@ -42,13 +42,14 @@ export default function ContentCard({
                   variant={r.blur ? 'blur' : 'default'}
                   badgeText={r.badge}
                   showBadge={r.badge != null}
+                  showDivider={i < rows.length - 1}
                 />
               ))}
             </div>
 
             {summary != null && (
               <div style={{ flex: '1 0 0', minHeight: 0, display: 'flex', flexDirection: 'column', paddingLeft: 80, paddingRight: 80 }}>
-                <TextContainer text={summary} />
+                <TextContainer text={summary} fill />
               </div>
             )}
           </div>

@@ -69,11 +69,23 @@ function preprocessFrontmatter(fm: string): string {
   return fm.replace(/^(\s*-\s*)\{(.+)\}\s*$/gm, (_m, pre: string, inner: string) => pre + normalizeRowFlow(inner))
 }
 
+/**
+ * 연도 표기 정규화: MD에 '년'이 없어도 연도 뒤에 항상 '년'을 붙인다. (CLAUDE.md 규칙)
+ *  - "2026.07" → "2026년 7월"
+ *  - "2024" / "2026 하반기" → "2024년" / "2026년 하반기"
+ *  - 이미 '년'이 붙었거나(1979년), 사건번호(2026타경…), 소수/연속숫자는 건드리지 않는다.
+ */
+function normalizeYears(s: string): string {
+  let out = s.replace(/(19|20)(\d{2})\.(\d{1,2})(?!\d)/g, (_m, c, yy, mm) => `${c}${yy}년 ${parseInt(mm, 10)}월`)
+  out = out.replace(/(19|20)\d{2}(?![년\d.타])/g, '$&년')
+  return out
+}
+
 function asString(v: unknown, field: string): string {
   if (typeof v !== 'string' || v.trim() === '') {
     throw new MdParseError(`'${field}'는 비어있지 않은 문자열이어야 합니다`)
   }
-  return v.trim()
+  return normalizeYears(v.trim())
 }
 
 function asOptStringArray(v: unknown, field: string): string[] {
@@ -81,7 +93,7 @@ function asOptStringArray(v: unknown, field: string): string[] {
   if (!Array.isArray(v) || v.some((x) => typeof x !== 'string')) {
     throw new MdParseError(`'${field}'는 문자열 배열이어야 합니다`)
   }
-  return v.map((s) => String(s).trim())
+  return v.map((s) => normalizeYears(String(s).trim()))
 }
 
 function parseRows(raw: unknown, ctx: string): RowData[] {
@@ -172,8 +184,13 @@ export function parseMd(md: string): ParseResult {
     },
     content: parseContent(r.content),
     ending: {
-      headline: copy[0],
-      subtitle: copy.slice(1).join('\n') || undefined,
+      // copy 배열 전체 = 다중행 헤드라인
+      headline: copy.join('\n'),
+      // 서브타이틀은 MD가 주면 사용, 없으면 고정 CTA 문구(템플릿 요소)
+      subtitle:
+        typeof en.subtitle === 'string' && en.subtitle.trim() !== ''
+          ? asString(en.subtitle, 'ending.subtitle')
+          : '프로필 링크 Click하여 확인해보세요!',
       buttonText: asString(en.buttonText, 'ending.buttonText'),
     },
   }

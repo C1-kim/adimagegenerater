@@ -16,6 +16,8 @@ export interface RowProps {
   /** 값 옆 인라인 배지 텍스트(선택). blur variant에서는 블러 처리됨. */
   badgeText?: string
   showBadge?: boolean
+  /** 하단 구분선(stroke). 리스트 마지막 행은 false로 숨긴다(Figma 기준). */
+  showDivider?: boolean
 }
 
 function RowInlineBadge({ text, blurred }: { text: string; blurred: boolean }) {
@@ -53,7 +55,7 @@ function RowInlineBadge({ text, blurred }: { text: string; blurred: boolean }) {
   )
 }
 
-export default function Row({ label, value, variant = 'default', badgeText, showBadge = true }: RowProps) {
+export default function Row({ label, value, variant = 'default', badgeText, showBadge = true, showDivider = true }: RowProps) {
   const isBlur = variant === 'blur'
   return (
     <div
@@ -65,7 +67,8 @@ export default function Row({ label, value, variant = 'default', badgeText, show
         width: '100%', // 부모 폭 채움(standalone 2160 / content 카드 2080 모두 대응)
         paddingLeft: 'var(--padding-v-standard)', // Figma가 H패딩에 paddingV/standard(78) 바인딩
         paddingRight: 'var(--padding-v-standard)',
-        borderBottom: '3.214px solid var(--color-stroke-outline-standard)', // 폭 3.214 raw
+        // 마지막 행은 stroke 숨김(Figma 기준)
+        borderBottom: showDivider ? '3.214px solid var(--color-stroke-outline-standard)' : 'none',
         boxSizing: 'border-box',
       }}
     >

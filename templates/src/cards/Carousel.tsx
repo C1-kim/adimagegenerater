@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import ThumbnailCard from './ThumbnailCard'
 import ContentCard from './ContentCard'
 import EndingCard from './EndingCard'
@@ -11,27 +12,35 @@ import type { CarouselConfig } from './types'
  */
 export interface CarouselProps {
   config: CarouselConfig
-  /** 카드 사이 간격(스토리 미리보기용). 기본 0(실렌더는 개별 카드로 분리 출력). */
+  /** 카드 사이 간격(px). */
   gap?: number
+  /** 배치 방향. 프리뷰는 좌우 스크롤을 위해 row. */
+  direction?: 'row' | 'column'
 }
 
-export default function Carousel({ config, gap = 120 }: CarouselProps) {
+/** 카드 요소 목록(pagination 자동 산출 포함). 프리뷰가 개별 카드 배치에 재사용. */
+export function buildCardList(config: CarouselConfig): Array<{ key: string; node: ReactNode }> {
   const { theme, brandLabel, thumbnail, content, ending } = config
-  const total = 1 + content.length + 1 // thumbnail + contents + ending
+  const total = 1 + content.length + 1
+  const list: Array<{ key: string; node: ReactNode }> = [
+    { key: 'thumbnail', node: <ThumbnailCard theme={theme} brandLabel={brandLabel} pagination={`1/${total}`} {...thumbnail} /> },
+  ]
+  content.forEach((c, i) => {
+    list.push({
+      key: `content-${i}`,
+      node: <ContentCard theme={theme} brandLabel={brandLabel} pagination={`${i + 2}/${total}`} {...c} />,
+    })
+  })
+  list.push({ key: 'ending', node: <EndingCard theme={theme} brandLabel={brandLabel} pagination={`${total}/${total}`} {...ending} /> })
+  return list
+}
 
+export default function Carousel({ config, gap = 120, direction = 'column' }: CarouselProps) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap, alignItems: 'flex-start' }}>
-      <ThumbnailCard theme={theme} brandLabel={brandLabel} pagination={`1/${total}`} {...thumbnail} />
-      {content.map((c, i) => (
-        <ContentCard
-          key={`content-${i}`}
-          theme={theme}
-          brandLabel={brandLabel}
-          pagination={`${i + 2}/${total}`}
-          {...c}
-        />
+    <div style={{ display: 'flex', flexDirection: direction, gap, alignItems: 'flex-start' }}>
+      {buildCardList(config).map((c) => (
+        <div key={c.key} style={{ flexShrink: 0 }}>{c.node}</div>
       ))}
-      <EndingCard theme={theme} brandLabel={brandLabel} pagination={`${total}/${total}`} {...ending} />
     </div>
   )
 }

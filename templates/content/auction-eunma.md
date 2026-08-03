@@ -31,7 +31,7 @@ content:
     headline: 사업시행인가까지 넘은 단계
     rows:
       - { label: 준공, value: 1979년, badge: 48년차 }
-      - { label: 세대, value: 4,424세대, badge: "→ 5,850" }
+      - { label: 세대, value: 4,424세대, badge: 5,850세대 예정 }
       - { label: 사업단계, value: 사업시행인가, badge: 2026.07 }
       - { label: 규모, value: 지하6~지상49층 }
       - { label: 인가, value: 신속통합기획 적용 }
@@ -50,12 +50,12 @@ content:
   - sectionTitle: 입찰 전 체크리스트
     headline: 확인할 것도 있습니다
     rows:
-      - { label: 규제, value: 토지거래허가구역 }
-      - { label: 권리, value: 대항력·배당 분석, blur: true }
-      - { label: 분담금, value: 관리처분 전 미확정 }
-      - { label: 이주, value: 향후 이주·철거 일정 }
-      - { label: 낙찰, value: AI 예상 낙찰가, blur: true }
-    summary: 재건축 조합원 물건은 분담금·권리관계까지 확인해야 합니다.
+      - { label: 규제, value: 토지거래허가구역, badge: 2026.04까지 }
+      - { label: 사건, value: 중복사건 · 재매각이력 }
+      - { label: 임대, value: 감정평가서상 임대관계 미상 }
+      - { label: 권리, value: 대항력 · 배당 분석, badge: 권리분석 리포트, blur: true }
+      - { label: 낙찰, value: AI 예상 낙찰가, badge: "32억 4,000만 원", blur: true }
+    summary: 권리관계와 예상 낙찰가는 리치고 리포트에서 확인할 수 있습니다.
 
 ending:
   copy:

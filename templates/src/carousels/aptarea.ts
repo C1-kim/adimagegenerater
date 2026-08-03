@@ -6,8 +6,7 @@ import type { CarouselConfig } from '../cards/types'
  * theme=yellow, brandLabel="리치고 단지 브리핑". 텍스트·일러스트는 Figma 실제값.
  *
  * 카드/캐러셀 컴포넌트는 경매와 동일, config(테마·데이터)만 교체.
- * 참고: Figma 원본은 콘텐츠 3장(2~4/5)이나, 여기서는 대표 1장(2/5)만 포함(동일 패턴).
- *  → pagination 자동 산출로 3장 캐러셀(1/3,2/3,3/3)로 렌더됨.
+ * 콘텐츠 3장(2~4/5) 전체 포함 → 총 5장(1/5~5/5).
  */
 export const aptareaConfig: CarouselConfig = {
   theme: 'yellow',
@@ -32,6 +31,32 @@ export const aptareaConfig: CarouselConfig = {
         { label: '매물 수', value: '181건' },
       ],
       summary: '매물 최저가는 4주 전보다 5,000만 원 낮아졌습니다.',
+    },
+    {
+      infoType: 'type2',
+      sectionTitle: '단지 스펙',
+      headline: '2008년 입주, 19년차 대단지',
+      rows: [
+        { label: '세대수', value: '5,678세대', badge: '72개 동' },
+        { label: '층수', value: '최고 34층' },
+        { label: '건출 밀도', value: '용적률 275% ∙ 건폐율 16%' },
+        { label: '주차/난방', value: '세대당 1.35대 / 지역난방' },
+        { label: '평형', value: '25 ∙ 33 ∙ 45평' },
+      ],
+      summary: '대림산업∙삼성물산∙현대건설∙현대산업개발 시공',
+    },
+    {
+      infoType: 'type2',
+      sectionTitle: '입지와 학군',
+      headline: '잠실 학군, 걸어서 닿습니다',
+      rows: [
+        { label: '초등학교', value: '서울잠일초등학교' },
+        { label: '중학교', value: '신천중학교' },
+        { label: '고등학교', value: '영동일고등학교' },
+        { label: '위치', value: '송파구 잠실동' },
+        { label: '특징', value: '잠실 생활권 대단지' },
+      ],
+      summary: '학군∙교통편의시설은 리치고 단지 분석에서 함께 볼 수 있습니다.',
     },
   ],
   ending: {

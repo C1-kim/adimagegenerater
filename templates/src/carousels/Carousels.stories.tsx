@@ -30,7 +30,7 @@ type Story = StoryObj
 /** 경매(auction) — theme blue, 5장(thumbnail + content×3 + ending) */
 export const Auction: Story = { render: () => <Show config={auctionConfig} /> }
 
-/** 미래가격(aptarea) — theme yellow, 3장(thumbnail + content×1 + ending) */
+/** 미래가격(aptarea) — theme yellow, 5장(thumbnail + content×3 + ending) */
 export const Aptarea: Story = { render: () => <Show config={aptareaConfig} /> }
 
 // 콘텐츠 가변 확인: content 3개(→5장) / 5개(→7장). pagination 자동 산출 검증.

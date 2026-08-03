@@ -26,10 +26,10 @@ export const Targets: Story = {
         <EndingCard theme={a.theme} brandLabel={a.brandLabel} pagination="5/5" {...a.ending} />
       </div>
       <div id="cap-aptarea-thumb">
-        <ThumbnailCard theme={p.theme} brandLabel={p.brandLabel} pagination="1/3" {...p.thumbnail} />
+        <ThumbnailCard theme={p.theme} brandLabel={p.brandLabel} pagination="1/5" {...p.thumbnail} />
       </div>
       <div id="cap-aptarea-content1">
-        <ContentCard theme={p.theme} brandLabel={p.brandLabel} pagination="2/3" {...p.content[0]} />
+        <ContentCard theme={p.theme} brandLabel={p.brandLabel} pagination="2/5" {...p.content[0]} />
       </div>
     </div>
   ),

@@ -32,13 +32,3 @@ export const Auction: Story = { render: () => <Show config={auctionConfig} /> }
 
 /** 미래가격(aptarea) — theme yellow, 5장(thumbnail + content×3 + ending) */
 export const Aptarea: Story = { render: () => <Show config={aptareaConfig} /> }
-
-// 콘텐츠 가변 확인: content 3개(→5장) / 5개(→7장). pagination 자동 산출 검증.
-const content3: CarouselConfig = auctionConfig // content 3개
-const content5: CarouselConfig = {
-  ...auctionConfig,
-  content: [...auctionConfig.content, auctionConfig.content[0], auctionConfig.content[1]],
-}
-
-export const ContentCount3: Story = { render: () => <Show config={content3} /> }
-export const ContentCount5: Story = { render: () => <Show config={content5} /> }

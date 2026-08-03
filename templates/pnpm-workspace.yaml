@@ -1,3 +1,5 @@
+allowBuilds:
+  esbuild: set this to true or false
 # esbuild(Vite/Storybook 의존)의 설치 빌드 스크립트를 허용한다.
 # 참고: @esbuild/<platform> 바이너리가 이미 설치되므로 빌드 스크립트가 없어도 동작한다.
 onlyBuiltDependencies:

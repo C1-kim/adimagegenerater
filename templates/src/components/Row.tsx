@@ -62,7 +62,7 @@ export default function Row({ label, value, variant = 'default', badgeText, show
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: 2160, // raw 지오메트리(마스터 폭)
+        width: '100%', // 부모 폭 채움(standalone 2160 / content 카드 2080 모두 대응)
         paddingLeft: 'var(--padding-v-standard)', // Figma가 H패딩에 paddingV/standard(78) 바인딩
         paddingRight: 'var(--padding-v-standard)',
         borderBottom: '3.214px solid var(--color-stroke-outline-standard)', // 폭 3.214 raw

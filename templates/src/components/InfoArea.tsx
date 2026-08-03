@@ -15,6 +15,8 @@ export interface InfoAreaProps {
   subheadline?: string
   headline: string
   description?: string
+  /** 정렬. ending 카드는 center. (Figma InfoArea 배치 변형) */
+  align?: 'start' | 'center'
 }
 
 const NODE_ID: Record<InfoAreaType, string> = {
@@ -23,15 +25,22 @@ const NODE_ID: Record<InfoAreaType, string> = {
   type3: '7:1931',
 }
 
-export default function InfoArea({ type = 'type1', subheadline, headline, description }: InfoAreaProps) {
-  const subStyle = { color: 'var(--color-foreground-neutral-secondary)', wordBreak: 'keep-all' as const, margin: 0 }
+export default function InfoArea({ type = 'type1', subheadline, headline, description, align = 'start' }: InfoAreaProps) {
+  const textAlign = align === 'center' ? ('center' as const) : ('left' as const)
+  const subStyle = {
+    color: 'var(--color-foreground-neutral-secondary)',
+    wordBreak: 'keep-all' as const,
+    whiteSpace: 'pre-line' as const, // 문자열의 \n을 줄바꿈으로
+    margin: 0,
+    textAlign,
+  }
   return (
     <div
       data-node-id={NODE_ID[type]}
       style={{
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-start',
+        alignItems: align === 'center' ? 'center' : 'flex-start',
         gap: 'var(--space-standard)',
         width: 2160,
         paddingLeft: 'var(--padding-h-extra-wide)',
@@ -48,7 +57,7 @@ export default function InfoArea({ type = 'type1', subheadline, headline, descri
       )}
       <p
         className="typo-headline"
-        style={{ color: 'var(--color-foreground-neutral-primary)', wordBreak: 'keep-all', margin: 0, width: '100%' }}
+        style={{ color: 'var(--color-foreground-neutral-primary)', wordBreak: 'keep-all', whiteSpace: 'pre-line', margin: 0, width: '100%', textAlign }}
       >
         {headline}
       </p>

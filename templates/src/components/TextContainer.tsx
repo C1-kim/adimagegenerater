@@ -22,7 +22,9 @@ export default function TextContainer({ text }: TextContainerProps) {
         alignItems: 'flex-start', // 좌측 정렬
         justifyContent: 'flex-start', // 상단 정렬
         width: 1920, // raw
-        // 높이는 내용 기준(자연 크기). 과도하게 늘어나지 않게 fill 안 함.
+        // 텍스트가 1~2줄이어도 항상 3줄 기준 높이로 고정.
+        // 3줄 × (72px × 1.5) + 상하패딩 72×2 = 324 + 144 = 468
+        minHeight: 468,
         paddingLeft: 96, // raw (토큰 없음)
         paddingRight: 96,
         paddingTop: 72,

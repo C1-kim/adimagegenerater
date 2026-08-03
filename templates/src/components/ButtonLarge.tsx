@@ -2,7 +2,7 @@
  * ButtonLarge — Figma node 7:2514
  *
  * CTA 버튼. semantic-core 배경 + button/overlay 그라디언트, on-button 텍스트.
- * 값 전부 tokens.css 변수. blur는 규칙1대로 --blur-standard(Figma raw 171.429px와 불일치 — 보고).
+ * 값 전부 tokens.css 변수. backdrop-blur는 재추출 결과 blur 변수가 제거되어 미적용.
  * border는 Figma에서 width 0(border-0)이라 미표시.
  */
 export interface ButtonLargeProps {
@@ -26,8 +26,6 @@ export default function ButtonLarge({ label }: ButtonLargeProps) {
         // semantic-core 위에 (투명) button/overlay 그라디언트
         background:
           'linear-gradient(90deg, var(--color-button-overlay), var(--color-button-overlay)), var(--color-foreground-semantic-core)',
-        backdropFilter: 'blur(var(--blur-standard))',
-        WebkitBackdropFilter: 'blur(var(--blur-standard))',
       }}
     >
       <span

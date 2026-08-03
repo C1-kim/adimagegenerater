@@ -30,7 +30,9 @@
   --radius-small: 24px;
   --radius-medium: 32px;
   --radius-large: 64px;
-  --blur-standard: 60px;
+  --blur-badge: 60px;
+  --blur-row: 40px;
+  --blur-strong: 225px;
   --typo-header-title-family: "SUIT Variable";
   --typo-header-title-weight: 700;
   --typo-header-title-size: 96px;

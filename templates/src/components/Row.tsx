@@ -43,8 +43,8 @@ function RowInlineBadge({ text, blurred }: { text: string; blurred: boolean }) {
         style={{
           color: 'var(--color-foreground-neutral-primary)',
           wordBreak: 'keep-all',
-          // 규칙1: blur는 유일 blur 토큰 사용(Figma raw 20px ≠ 토큰 60px — 값 불일치 보고).
-          filter: blurred ? 'blur(var(--blur-standard))' : undefined,
+          // blur 토큰 var(--blur-row)(=40px, Figma 변수 Effect/Blur/Row).
+          filter: blurred ? 'blur(var(--blur-row))' : undefined,
         }}
       >
         {text}

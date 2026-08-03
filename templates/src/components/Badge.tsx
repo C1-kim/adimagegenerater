@@ -6,8 +6,7 @@
  *
  * 주의(토큰 밖 raw 효과):
  *  - box-shadow: tokens에 shadow 토큰 카테고리가 없어 Figma 효과값을 그대로 사용.
- *  - backdrop-blur: 규칙1대로 유일 blur 토큰 var(--blur-standard) 사용.
- *    (Figma raw 값 30.2px ≠ 토큰 60px — 값 불일치 보고 대상)
+ *  - backdrop-blur: 토큰 var(--blur-badge)(=60px, Figma 변수 Effect/Blur/Badge).
  */
 export type BadgeVariant = 'blue' | 'gray'
 
@@ -37,8 +36,8 @@ export default function Badge({ label, variant = 'blue' }: BadgeProps) {
         paddingBottom: 'var(--padding-v-compact)',
         borderRadius: 'var(--radius-medium)',
         background: 'var(--color-background-surface-badge)',
-        backdropFilter: 'blur(var(--blur-standard))',
-        WebkitBackdropFilter: 'blur(var(--blur-standard))',
+        backdropFilter: 'blur(var(--blur-badge))',
+        WebkitBackdropFilter: 'blur(var(--blur-badge))',
         boxShadow: SHADOW[variant],
       }}
     >

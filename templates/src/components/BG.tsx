@@ -8,7 +8,7 @@ import blobYellow from '../assets/figma/bg-blob-yellow.svg'
  * 카드 배경 테마(2160×2700): 색 블롭(그라디언트 에셋) + blur + 하단 화이트 페이드.
  * 주의(근사 구현): Figma 원본은 9열 backdrop-blur + hypot()/컨테이너단위 회전 등 매우 복잡하다.
  *  실측 대조 대상이 아니며, 여기서는 블롭 에셋 + blur 토큰 + 화이트 그라디언트로 시각 근사한다.
- *  blur는 규칙1대로 var(--blur-standard)(Figma raw 112.5px와 불일치 — 보고).
+ *  blur는 토큰 var(--blur-strong)(=225px, Figma 변수 Effect/Blur/Strong).
  */
 export type BGVariant = 'blue' | 'yellow'
 
@@ -35,7 +35,7 @@ export default function BG({ variant = 'blue', children }: BGProps) {
           height: '70%',
           top: isYellow ? '40%' : '-15%',
           left: isYellow ? '-55%' : '-45%',
-          filter: 'blur(var(--blur-standard))',
+          filter: 'blur(var(--blur-strong))',
           transform: 'rotate(150deg)',
         }}
       />

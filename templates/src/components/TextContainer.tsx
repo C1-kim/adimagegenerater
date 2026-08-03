@@ -10,11 +10,9 @@
  */
 export interface TextContainerProps {
   text: string
-  /** 부모의 남은 세로 공간을 채운다(카드 내 요약박스). Figma flex-1. */
-  fill?: boolean
 }
 
-export default function TextContainer({ text, fill = false }: TextContainerProps) {
+export default function TextContainer({ text }: TextContainerProps) {
   return (
     <div
       data-node-id="26:2987"
@@ -23,9 +21,8 @@ export default function TextContainer({ text, fill = false }: TextContainerProps
         flexDirection: 'column',
         alignItems: 'flex-start', // 좌측 정렬
         justifyContent: 'flex-start', // 상단 정렬
-
         width: 1920, // raw
-        height: fill ? '100%' : undefined, // fill: 남은 세로 공간 채움
+        // 높이는 내용 기준(자연 크기). 과도하게 늘어나지 않게 fill 안 함.
         paddingLeft: 96, // raw (토큰 없음)
         paddingRight: 96,
         paddingTop: 72,

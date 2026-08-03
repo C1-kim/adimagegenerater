@@ -48,8 +48,9 @@ export default function ContentCard({
             </div>
 
             {summary != null && (
-              <div style={{ flex: '1 0 0', minHeight: 0, display: 'flex', flexDirection: 'column', paddingLeft: 80, paddingRight: 80 }}>
-                <TextContainer text={summary} fill />
+              // marginTop auto로 하단 고정. 내용 크기 유지(과도하게 늘어나지 않음).
+              <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', paddingLeft: 80, paddingRight: 80 }}>
+                <TextContainer text={summary} />
               </div>
             )}
           </div>

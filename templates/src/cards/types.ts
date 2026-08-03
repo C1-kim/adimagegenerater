@@ -31,6 +31,7 @@ export interface ContentData {
 
 /** 엔딩 카드 데이터. */
 export interface EndingData {
+  illustration: string // 엔딩 일러스트 에셋 src (템플릿 기본값)
   headline: string // 중앙 헤드라인(\n 허용)
   subtitle?: string // 보조 카피
   buttonText: string

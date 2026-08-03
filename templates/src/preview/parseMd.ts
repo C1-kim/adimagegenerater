@@ -1,6 +1,8 @@
 import { load } from 'js-yaml'
 import auctionIllust from '../assets/figma/auction-illust.png'
 import aptareaIllust from '../assets/figma/aptarea-illust.png'
+import auctionEndingIllust from '../assets/figma/auction-ending-illust.png'
+import aptareaEndingIllust from '../assets/figma/aptarea-ending-illust.png'
 import type { CarouselConfig, ContentData, RowData, Theme } from '../cards/types'
 
 /**
@@ -27,10 +29,16 @@ export interface ParseResult {
   summary: ParsedSummary
 }
 
-/** 템플릿별 기본 일러스트. MD에 경로가 없으면 이걸 쓴다. */
+/** 템플릿별 기본 썸네일 일러스트. MD에 경로가 없으면 이걸 쓴다. */
 const DEFAULT_ILLUST: Record<TemplateId, string> = {
   auction: auctionIllust,
   aptarea: aptareaIllust,
+}
+
+/** 템플릿별 엔딩 일러스트. */
+const ENDING_ILLUST: Record<TemplateId, string> = {
+  auction: auctionEndingIllust,
+  aptarea: aptareaEndingIllust,
 }
 
 /** frontmatter 블록(--- ... ---)만 추출. 아래 본문은 무시. */
@@ -184,6 +192,7 @@ export function parseMd(md: string): ParseResult {
     },
     content: parseContent(r.content),
     ending: {
+      illustration: ENDING_ILLUST[template],
       // copy 배열 전체 = 다중행 헤드라인
       headline: copy.join('\n'),
       // 서브타이틀은 MD가 주면 사용, 없으면 고정 CTA 문구(템플릿 요소)

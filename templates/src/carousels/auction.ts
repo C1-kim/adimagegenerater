@@ -1,4 +1,5 @@
 import auctionIllust from '../assets/figma/auction-illust.png'
+import auctionEndingIllust from '../assets/figma/auction-ending-illust.png'
 import type { CarouselConfig } from '../cards/types'
 
 /**
@@ -57,6 +58,7 @@ export const auctionConfig: CarouselConfig = {
     },
   ],
   ending: {
+    illustration: auctionEndingIllust,
     headline: '더 많은 경매 정보를\n보고싶다면 리치고에서',
     subtitle: '프로필 링크 Click하여 확인해보세요!',
     buttonText: '리치고 경매 분석 보기',

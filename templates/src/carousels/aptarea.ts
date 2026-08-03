@@ -4,13 +4,13 @@ import type { CarouselConfig } from '../cards/types'
 
 /**
  * 미래가격 캐러셀 config — Figma aptareacarousel/case-a (28:2085)
- * theme=yellow, brandLabel="리치고 단지 브리핑". 텍스트·일러스트는 Figma 실제값.
+ * theme=purple, brandLabel="리치고 단지 브리핑". 텍스트·일러스트는 Figma 실제값.
  *
  * 카드/캐러셀 컴포넌트는 경매와 동일, config(테마·데이터)만 교체.
  * 콘텐츠 3장(2~4/5) 전체 포함 → 총 5장(1/5~5/5).
  */
 export const aptareaConfig: CarouselConfig = {
-  theme: 'yellow',
+  theme: 'purple',
   brandLabel: '리치고 단지 브리핑',
   thumbnail: {
     illustration: aptareaIllust,

@@ -1,6 +1,6 @@
 ---
 template: aptarea            # aptareacarousel/case-a
-theme: yellow
+theme: purple
 brandLabel: 리치고 단지 브리핑
 
 thumbnail:

@@ -161,8 +161,8 @@ export function parseMd(md: string): ParseResult {
     throw new MdParseError(`'template'는 "auction" 또는 "aptarea"여야 합니다 (받은 값: ${template})`)
   }
   const theme = asString(r.theme, 'theme')
-  if (theme !== 'blue' && theme !== 'yellow') {
-    throw new MdParseError(`'theme'는 "blue" 또는 "yellow"여야 합니다 (받은 값: ${theme})`)
+  if (theme !== 'blue' && theme !== 'purple') {
+    throw new MdParseError(`'theme'는 "blue" 또는 "purple"여야 합니다 (받은 값: ${theme})`)
   }
   const brandLabel = asString(r.brandLabel, 'brandLabel')
 

@@ -1,7 +1,7 @@
 import type { InfoAreaType } from '../components/InfoArea'
 
 /** 캐러셀 테마(BG 변형). */
-export type Theme = 'blue' | 'yellow'
+export type Theme = 'blue' | 'purple'
 
 /** 썸네일 카드 데이터. */
 export interface ThumbnailData {

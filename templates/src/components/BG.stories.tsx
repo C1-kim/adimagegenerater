@@ -13,7 +13,7 @@ export const AllVariants: Story = {
         <BG variant="blue" />
       </Scaled>
       <Scaled width={2160} height={2700} scale={0.22}>
-        <BG variant="yellow" />
+        <BG variant="purple" />
       </Scaled>
     </Stack>
   ),

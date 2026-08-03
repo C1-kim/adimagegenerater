@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react'
 import blobBlue from '../assets/figma/bg-blob-blue.svg'
-import blobYellow from '../assets/figma/bg-blob-yellow.svg'
+import blobPurple from '../assets/figma/bg-blob-purple.svg'
 
 /**
- * BG — Figma node 20:6701 (variants: blue 20:2810, yellow 20:6702)
+ * BG — Figma node 20:6701 (variants: blue 20:2810, purple 20:6702)
  *
- * 카드 배경 테마(2160×2700): 색 블롭(그라디언트 에셋) + blur + 하단 화이트 페이드.
- * 주의(근사 구현): Figma 원본은 9열 backdrop-blur + hypot()/컨테이너단위 회전 등 매우 복잡하다.
- *  실측 대조 대상이 아니며, 여기서는 블롭 에셋 + blur 토큰 + 화이트 그라디언트로 시각 근사한다.
- *  blur는 토큰 var(--blur-strong)(=225px, Figma 변수 Effect/Blur/Strong).
+ * 카드 배경 테마(2160×2700).
+ *  - blue: 회전 블롭 + blur + 하단 화이트 페이드
+ *  - purple: 상단 라벤더 라디얼(Figma purple 변형 20:6702, 중첩 구조 그대로 재현)
+ * 루트는 overflow hidden(Figma overflow-clip).
  */
-export type BGVariant = 'blue' | 'yellow'
+export type BGVariant = 'blue' | 'purple'
 
 export interface BGProps {
   variant?: BGVariant
@@ -18,37 +18,44 @@ export interface BGProps {
 }
 
 export default function BG({ variant = 'blue', children }: BGProps) {
-  const isYellow = variant === 'yellow'
   return (
     <div
       data-node-id="20:6701"
       style={{ position: 'relative', width: 2160, height: 2700, overflow: 'hidden', background: '#ffffff' }}
     >
-      {/* 색 블롭 (그라디언트 에셋) — blur 토큰으로 부드럽게 */}
-      <img
-        src={isYellow ? blobYellow : blobBlue}
-        alt=""
-        aria-hidden
-        style={{
-          position: 'absolute',
-          width: '160%',
-          height: '70%',
-          top: isYellow ? '40%' : '-15%',
-          left: isYellow ? '-55%' : '-45%',
-          filter: 'blur(var(--blur-strong))',
-          transform: 'rotate(150deg)',
-        }}
-      />
-      {/* 하단 화이트 페이드 */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: 'linear-gradient(to bottom, rgba(255,255,255,0), #ffffff)',
-          pointerEvents: 'none',
-        }}
-      />
-      {/* 콘텐츠 슬롯 */}
+      {variant === 'purple' ? (
+        // Figma 20:6702 구조: 블롭 컨테이너(상단) + 내부 이미지가 컨테이너보다 크게 오버플로
+        <div style={{ position: 'absolute', top: '-14.44%', right: '-18.77%', bottom: '62.59%', left: '-18.77%' }}>
+          <div style={{ position: 'absolute', top: '-85.71%', right: '-40.39%', bottom: '-85.71%', left: '-40.39%' }}>
+            <img src={blobPurple} alt="" aria-hidden style={{ display: 'block', width: '100%', height: '100%' }} />
+          </div>
+        </div>
+      ) : (
+        <>
+          <img
+            src={blobBlue}
+            alt=""
+            aria-hidden
+            style={{
+              position: 'absolute',
+              width: '160%',
+              height: '70%',
+              top: '-15%',
+              left: '-45%',
+              filter: 'blur(var(--blur-strong))',
+              transform: 'rotate(150deg)',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'linear-gradient(to bottom, rgba(255,255,255,0), #ffffff)',
+              pointerEvents: 'none',
+            }}
+          />
+        </>
+      )}
       {children != null && <div style={{ position: 'relative', zIndex: 1, width: '100%', height: '100%' }}>{children}</div>}
     </div>
   )

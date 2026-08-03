@@ -30,5 +30,5 @@ type Story = StoryObj
 /** 경매(auction) — theme blue, 5장(thumbnail + content×3 + ending) */
 export const Auction: Story = { render: () => <Show config={auctionConfig} /> }
 
-/** 미래가격(aptarea) — theme yellow, 5장(thumbnail + content×3 + ending) */
+/** 미래가격(aptarea) — theme purple, 5장(thumbnail + content×3 + ending) */
 export const Aptarea: Story = { render: () => <Show config={aptareaConfig} /> }

@@ -4,6 +4,7 @@ theme: purple
 brandLabel: 리치고 단지 브리핑
 
 thumbnail:
+  illustVariant: 기본          # 기본/호재/재건축/갭투자/대장주
   region: 경기 파주 운정 · GTX 호재
   hook: |
     GTX 운정역 품은 신축,

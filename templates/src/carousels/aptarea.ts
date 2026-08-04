@@ -15,6 +15,7 @@ export const aptareaConfig: CarouselConfig = {
   brandLabel: '리치고 단지 브리핑',
   thumbnail: {
     illustration: aptareaIllust,
+    illustVariant: '기본', // 단지 썸네일 일러스트 유형(기본/호재/재건축/갭투자/대장주)
     badges: [], // 미래가격 썸네일은 배지 없음(일러스트 중앙)
     regionLabel: '서울 송파구 ∙ 잠실동',
     hook: '5,678세대 잠실엘스,\n2년 뒤 집값은?',

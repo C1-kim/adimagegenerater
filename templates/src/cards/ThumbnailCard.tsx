@@ -2,6 +2,7 @@ import BG from '../components/BG'
 import Container from '../components/Container'
 import Badge from '../components/Badge'
 import InfoArea from '../components/InfoArea'
+import ThumbnailIllust from '../components/ThumbnailIllust'
 import type { CardCommon, ThumbnailData } from './types'
 
 /**
@@ -27,6 +28,7 @@ export default function ThumbnailCard({
   regionLabel,
   hook,
   sub,
+  illustVariant,
 }: ThumbnailCardProps) {
   return (
     <BG variant={theme}>
@@ -59,7 +61,8 @@ export default function ThumbnailCard({
           </div>
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 880, width: '100%' }}>
-            <img src={illustration} alt="" width={1475} height={880} style={{ objectFit: 'contain', flexShrink: 0 }} />
+            {/* 단지 썸네일: 유형별 일러스트 컴포넌트(118:2524) */}
+            <ThumbnailIllust variant={illustVariant ?? '기본'} height={880} />
           </div>
         )}
 

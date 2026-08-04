@@ -185,6 +185,16 @@ export function parseMd(md: string): ParseResult {
       ? th.illustration.trim()
       : DEFAULT_ILLUST[template]
 
+  // 단지 썸네일 일러스트 유형(선택). 유효값만 통과, 기본 '기본'.
+  const ILLUST_VARIANTS = ['기본', '호재', '재건축', '갭투자', '대장주'] as const
+  let illustVariant: (typeof ILLUST_VARIANTS)[number] | undefined
+  if (template === 'aptarea') {
+    const v = typeof th.illustVariant === 'string' ? th.illustVariant.trim() : ''
+    illustVariant = (ILLUST_VARIANTS as readonly string[]).includes(v)
+      ? (v as (typeof ILLUST_VARIANTS)[number])
+      : '기본'
+  }
+
   // ending
   if (r.ending == null || typeof r.ending !== 'object') throw new MdParseError(`'ending'이 없습니다`)
   const en = r.ending as Record<string, unknown>
@@ -196,6 +206,7 @@ export function parseMd(md: string): ParseResult {
     brandLabel,
     thumbnail: {
       illustration,
+      illustVariant,
       badges: asOptStringArray(th.badges, 'thumbnail.badges'),
       regionLabel: asString(th.region, 'thumbnail.region'),
       hook: asString(th.hook, 'thumbnail.hook'),

@@ -1,15 +1,18 @@
 import type { InfoAreaType } from '../components/InfoArea'
+import type { ThumbnailIllustVariant } from '../components/ThumbnailIllust'
 
 /** 캐러셀 테마(BG 변형). */
 export type Theme = 'blue' | 'purple'
 
 /** 썸네일 카드 데이터. */
 export interface ThumbnailData {
-  illustration: string // 이미지 에셋 src
+  illustration: string // 이미지 에셋 src (경매 등 배지형 썸네일)
   badges: string[] // 오버레이 배지 텍스트
   regionLabel: string // 지역·유형 (InfoArea subheadline)
   hook: string // 훅 (InfoArea headline, \n 줄바꿈 허용)
   sub: string // 서브 (InfoArea description, \n 허용)
+  /** 배지 없는(단지) 썸네일의 일러스트 유형. 있으면 ThumbnailIllust 변형 사용. */
+  illustVariant?: ThumbnailIllustVariant
 }
 
 /** 콘텐츠 카드의 라벨-값 행. */

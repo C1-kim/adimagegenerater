@@ -22,7 +22,7 @@ content:
     rows:
       - { label: 면적, value: 전용 76.79㎡, badge: 약 31평 }
       - { label: 감정가, value: 34억 원 }
-      - { label: 최저매각가, value: 감정가의 80%, blur: true }
+      - { label: 최저매각가, value: 감정가의 80%, badge: "27억 2,000만 원", blur: true }
       - { label: 유찰, value: 1회 }
       - { label: 입찰일, value: 9월 18일, badge: 목요일 }
     summary: 강남 대표 재건축 조합원 물건이 경매로 나왔습니다.

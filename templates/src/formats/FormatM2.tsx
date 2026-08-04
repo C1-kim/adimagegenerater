@@ -1,4 +1,5 @@
 import { formats } from '../../schemas/formats'
+import { M2_ILLUST_HEIGHT } from './constants'
 import HeroBG from './HeroBG'
 import HeroInfo from './HeroInfo'
 import HeroIllust from './HeroIllust'
@@ -24,15 +25,14 @@ export default function FormatM2({ hero, id }: { hero: HeroData; id?: string }) 
             alignItems: 'center',
             justifyContent: 'center',
             height: '100%',
-            gap: 120,
+            gap: 'var(--padding-h-large)', // 120 = padding-h-large 토큰
             paddingLeft: 'var(--padding-h-large)',
             paddingRight: 'var(--padding-h-large)',
             boxSizing: 'border-box',
           }}
         >
           <HeroInfo hero={hero} align="center" />
-          {/* 이미지 70% 스케일감 → height 640 */}
-          <HeroIllust hero={hero} height={640} />
+          <HeroIllust hero={hero} height={M2_ILLUST_HEIGHT} />
         </div>
       </HeroBG>
     </ScaledFormat>

@@ -1,4 +1,5 @@
 import { formats } from '../../schemas/formats'
+import { M1_ILLUST_COL_WIDTH, M1_ILLUST_HEIGHT } from './constants'
 import HeroBG from './HeroBG'
 import HeroInfo from './HeroInfo'
 import HeroIllust from './HeroIllust'
@@ -32,8 +33,8 @@ export default function FormatM1({ hero, id }: { hero: HeroData; id?: string }) 
           <div style={{ flex: '1 1 0', minWidth: 0 }}>
             <HeroInfo hero={hero} align="start" />
           </div>
-          <div style={{ flexShrink: 0, width: 640, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <HeroIllust hero={hero} height={440} />
+          <div style={{ flexShrink: 0, width: M1_ILLUST_COL_WIDTH, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <HeroIllust hero={hero} height={M1_ILLUST_HEIGHT} />
           </div>
         </div>
       </HeroBG>

@@ -1,6 +1,7 @@
 import { formats } from '../../schemas/formats'
 import ButtonLarge from '../components/ButtonLarge'
 import RichgoLogo from '../components/RichgoLogo'
+import { M4_ILLUST_HEIGHT, M4_LOGO_INFO_GAP } from './constants'
 import HeroBG from './HeroBG'
 import HeroInfo from './HeroInfo'
 import HeroIllust from './HeroIllust'
@@ -17,7 +18,6 @@ const DESIGN_W = 2160
 const SCALE = F.w / DESIGN_W // 0.5
 const SAFE_TOP = (F.safeArea?.top ?? 0) / SCALE
 const SAFE_BOTTOM = (F.safeArea?.bottom ?? 0) / SCALE
-const LOGO_INFO_GAP = 280 // 로고 ↔ info 간격(design px, 출력 시 ×0.5 = 140px)
 
 export default function FormatM4({ hero, id }: { hero: HeroData; id?: string }) {
   return (
@@ -38,13 +38,13 @@ export default function FormatM4({ hero, id }: { hero: HeroData; id?: string }) 
           }}
         >
           {/* 최상단: 로고 + info (간격 2배) */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: LOGO_INFO_GAP }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: M4_LOGO_INFO_GAP }}>
             <RichgoLogo />
             {/* m4는 info를 살짝 키움 */}
             <HeroInfo hero={hero} align="center" scale={1.15} />
           </div>
           {/* 일러스트: 남는 중앙 공간 */}
-          <HeroIllust hero={hero} height={891} />
+          <HeroIllust hero={hero} height={M4_ILLUST_HEIGHT} />
           {/* 하단 CTA (엔딩 버튼) */}
           <ButtonLarge label={hero.cta} />
         </div>

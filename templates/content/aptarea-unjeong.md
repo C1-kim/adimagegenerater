@@ -4,7 +4,8 @@ theme: purple
 brandLabel: 리치고 단지 브리핑
 
 thumbnail:
-  illustVariant: 기본          # 기본/호재/재건축/갭투자/대장주
+  # illustVariant 미지정 시 캐러셀 성격에서 자동 감지(호재/재건축/갭투자/대장주, 없으면 기본).
+  # 강제하려면 illustVariant: 호재 처럼 명시.
   region: 경기 파주 운정 · GTX 호재
   hook: |
     GTX 운정역 품은 신축,

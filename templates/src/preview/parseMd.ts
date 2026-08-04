@@ -4,6 +4,7 @@ import aptareaIllust from '../assets/figma/aptarea-illust.png'
 import auctionEndingIllust from '../assets/figma/auction-ending-illust.png'
 import aptareaEndingIllust from '../assets/figma/aptarea-ending-illust.png'
 import { aptareaPredictionCard, DEFAULT_PREDICTION_BASIS } from '../cards/aptareaLastCard'
+import { detectIllustVariant, type ThumbnailIllustVariant } from '../components/ThumbnailIllust'
 import type { CarouselConfig, ContentData, RowData, Theme } from '../cards/types'
 
 /**
@@ -185,14 +186,32 @@ export function parseMd(md: string): ParseResult {
       ? th.illustration.trim()
       : DEFAULT_ILLUST[template]
 
-  // 단지 썸네일 일러스트 유형(선택). 유효값만 통과, 기본 '기본'.
-  const ILLUST_VARIANTS = ['기본', '호재', '재건축', '갭투자', '대장주'] as const
-  let illustVariant: (typeof ILLUST_VARIANTS)[number] | undefined
+  const regionLabel = asString(th.region, 'thumbnail.region')
+  const hook = asString(th.hook, 'thumbnail.hook')
+  const sub = asString(th.sub, 'thumbnail.sub')
+
+  // 콘텐츠(aptarea는 마지막에 AI 예측 카드 고정 추가).
+  const content: ContentData[] =
+    template === 'aptarea'
+      ? [...parseContent(r.content), aptareaPredictionCard(readPredictionBasis(r))]
+      : parseContent(r.content)
+
+  // 단지 썸네일 일러스트 유형: MD가 명시하면 override, 아니면 캐러셀 성격에서 자동 감지.
+  let illustVariant: ThumbnailIllustVariant | undefined
   if (template === 'aptarea') {
-    const v = typeof th.illustVariant === 'string' ? th.illustVariant.trim() : ''
-    illustVariant = (ILLUST_VARIANTS as readonly string[]).includes(v)
-      ? (v as (typeof ILLUST_VARIANTS)[number])
-      : '기본'
+    const VALID: readonly string[] = ['기본', '호재', '재건축', '갭투자', '대장주']
+    const override = typeof th.illustVariant === 'string' ? th.illustVariant.trim() : ''
+    if (VALID.includes(override)) {
+      illustVariant = override as ThumbnailIllustVariant
+    } else {
+      const detectText = [
+        regionLabel,
+        hook,
+        sub,
+        ...content.map((c) => `${c.sectionTitle} ${c.headline} ${c.rows.map((row) => `${row.label} ${row.value}`).join(' ')}`),
+      ].join(' ')
+      illustVariant = detectIllustVariant(detectText)
+    }
   }
 
   // ending
@@ -208,15 +227,11 @@ export function parseMd(md: string): ParseResult {
       illustration,
       illustVariant,
       badges: asOptStringArray(th.badges, 'thumbnail.badges'),
-      regionLabel: asString(th.region, 'thumbnail.region'),
-      hook: asString(th.hook, 'thumbnail.hook'),
-      sub: asString(th.sub, 'thumbnail.sub'),
+      regionLabel,
+      hook,
+      sub,
     },
-    // aptarea는 마지막 콘텐츠로 AI 예측 카드를 항상 고정 추가(근거는 MD에서 주입).
-    content:
-      template === 'aptarea'
-        ? [...parseContent(r.content), aptareaPredictionCard(readPredictionBasis(r))]
-        : parseContent(r.content),
+    content,
     ending: {
       illustration: ENDING_ILLUST[template],
       // copy 배열 전체 = 다중행 헤드라인

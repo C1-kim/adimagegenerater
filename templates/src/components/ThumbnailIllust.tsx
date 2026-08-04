@@ -20,6 +20,15 @@ const SRC: Record<ThumbnailIllustVariant, string> = {
   대장주: illustLeader,
 }
 
+/** 캐러셀 성격(텍스트)에서 일러스트 유형을 자동 감지. 매칭 없으면 '기본'. */
+export function detectIllustVariant(text: string): ThumbnailIllustVariant {
+  if (/재건축|재개발|정비사업|조합원/.test(text)) return '재건축'
+  if (/GTX|호재|역세권|개통|더블\s*역세권|교통/.test(text)) return '호재'
+  if (/갭투자|전세가|갭\s|매매가\s*[·∙]\s*전세가/.test(text)) return '갭투자'
+  if (/대장주|랜드마크|대장|최고가|시세\s*1위/.test(text)) return '대장주'
+  return '기본'
+}
+
 export interface ThumbnailIllustProps {
   variant?: ThumbnailIllustVariant
   /** 렌더 높이(px). 폭은 비율(1624:969) 유지. */

@@ -3,6 +3,9 @@ import illustHoje from '../assets/figma/thumb-illust-hoje.png'
 import illustRebuild from '../assets/figma/thumb-illust-rebuild.png'
 import illustGap from '../assets/figma/thumb-illust-gap.png'
 import illustLeader from '../assets/figma/thumb-illust-leader.png'
+import illustAuction from '../assets/figma/auction-illust.png'
+import illustAuctionEnding from '../assets/figma/auction-ending-illust.png'
+import illustAptareaEnding from '../assets/figma/aptarea-ending-illust.png'
 
 /**
  * ThumbnailIllust — Figma component 118:2524 (property1 변형)
@@ -10,7 +13,7 @@ import illustLeader from '../assets/figma/thumb-illust-leader.png'
  * 미래가격(단지) 썸네일 3D 일러스트. 유형별 5종.
  * 원본 비율 1624:969 (h880 기준).
  */
-export type ThumbnailIllustVariant = '기본' | '호재' | '재건축' | '갭투자' | '대장주'
+export type ThumbnailIllustVariant = '기본' | '호재' | '재건축' | '갭투자' | '대장주' | '경매' | '경매엔딩' | '단지엔딩'
 
 const SRC: Record<ThumbnailIllustVariant, string> = {
   기본: illustBasic,
@@ -18,6 +21,9 @@ const SRC: Record<ThumbnailIllustVariant, string> = {
   재건축: illustRebuild,
   갭투자: illustGap,
   대장주: illustLeader,
+  경매: illustAuction, // 경매 썸네일 일러스트(빌딩+경매봉)
+  경매엔딩: illustAuctionEnding, // 경매 엔딩 일러스트
+  단지엔딩: illustAptareaEnding, // 단지 엔딩 일러스트
 }
 
 /** 캐러셀 성격(텍스트)에서 일러스트 유형을 자동 감지. 매칭 없으면 '기본'. */

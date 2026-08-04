@@ -91,9 +91,11 @@ export default function Row({ label, value, variant = 'default', badgeText, show
           paddingRight: 'var(--padding-h-compact)',
         }}
       >
-        <span className="typo-value" style={{ color: 'var(--color-foreground-neutral-primary)', wordBreak: 'keep-all' }}>
-          {value}
-        </span>
+        {value !== '' && (
+          <span className="typo-value" style={{ color: 'var(--color-foreground-neutral-primary)', wordBreak: 'keep-all' }}>
+            {value}
+          </span>
+        )}
         {showBadge && badgeText && <RowInlineBadge text={badgeText} blurred={isBlur} />}
       </div>
     </div>

@@ -43,19 +43,14 @@ content:
       - { label: 접근, value: 서울역 20분대 }
     summary: 2026년 하반기 완전관통, 2027년 삼성역까지 호재가 이어집니다.
 
-  - sectionTitle: AI가 보는 방향
-    headline: 2년 뒤, AI의 답은
-    rows:
-      - { label: 판단요인, value: 호재 실현 임박 }
-      - { label: 판단요인, value: 입주장 조정 마무리 }
-      - { label: 방향, value: AI 예측, badge: 상승 전망, blur: true }
-      - { label: 목표가, value: 리포트 확인, badge: "7억 8,000만 원", blur: true }
-    summary: 호재 실현과 조정 마무리, AI의 방향 판단은 리포트에서 확인하세요.
+# 마지막 콘텐츠(AI 예측 3개월/2년/4년 뒤)는 템플릿이 항상 자동 추가. '근거'만 아래 값으로 주입.
+prediction:
+  basis: 실거래 ∙ 매물 ∙ 공급 ∙ 금리 ∙ GTX 호재
 
 ending:
   copy:
-    - 이 단지의 2년 뒤 가격,
-    - AI 예측이 궁금하다면
+    - 더 많은 단지 정보를
+    - 보고싶다면 리치고에서
   buttonText: 리치고 단지 분석 보기
 ---
 

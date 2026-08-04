@@ -3,6 +3,7 @@ import auctionIllust from '../assets/figma/auction-illust.png'
 import aptareaIllust from '../assets/figma/aptarea-illust.png'
 import auctionEndingIllust from '../assets/figma/auction-ending-illust.png'
 import aptareaEndingIllust from '../assets/figma/aptarea-ending-illust.png'
+import { aptareaPredictionCard, DEFAULT_PREDICTION_BASIS } from '../cards/aptareaLastCard'
 import type { CarouselConfig, ContentData, RowData, Theme } from '../cards/types'
 
 /**
@@ -145,6 +146,16 @@ function parseContent(raw: unknown): ContentData[] {
   })
 }
 
+/** aptarea 예측 카드 '근거'를 MD(prediction.basis)에서 읽는다. 없으면 기본값. */
+function readPredictionBasis(r: Record<string, unknown>): string {
+  const pred = r.prediction
+  if (pred != null && typeof pred === 'object') {
+    const basis = (pred as Record<string, unknown>).basis
+    if (typeof basis === 'string' && basis.trim() !== '') return normalizeYears(basis.trim())
+  }
+  return DEFAULT_PREDICTION_BASIS
+}
+
 export function parseMd(md: string): ParseResult {
   let raw: unknown
   try {
@@ -190,7 +201,11 @@ export function parseMd(md: string): ParseResult {
       hook: asString(th.hook, 'thumbnail.hook'),
       sub: asString(th.sub, 'thumbnail.sub'),
     },
-    content: parseContent(r.content),
+    // aptarea는 마지막 콘텐츠로 AI 예측 카드를 항상 고정 추가(근거는 MD에서 주입).
+    content:
+      template === 'aptarea'
+        ? [...parseContent(r.content), aptareaPredictionCard(readPredictionBasis(r))]
+        : parseContent(r.content),
     ending: {
       illustration: ENDING_ILLUST[template],
       // copy 배열 전체 = 다중행 헤드라인

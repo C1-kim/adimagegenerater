@@ -1,5 +1,6 @@
 import aptareaIllust from '../assets/figma/aptarea-illust.png'
 import aptareaEndingIllust from '../assets/figma/aptarea-ending-illust.png'
+import { aptareaPredictionCard } from '../cards/aptareaLastCard'
 import type { CarouselConfig } from '../cards/types'
 
 /**
@@ -59,6 +60,8 @@ export const aptareaConfig: CarouselConfig = {
       ],
       summary: '학군∙교통편의시설은 리치고 단지 분석에서 함께 볼 수 있습니다.',
     },
+    // 마지막 콘텐츠는 항상 AI 예측 카드로 고정(근거는 데이터 주입).
+    aptareaPredictionCard('실거래 ∙ 매물 ∙ 공급 ∙ 금리 ∙ GTX 호재'),
   ],
   ending: {
     illustration: aptareaEndingIllust,

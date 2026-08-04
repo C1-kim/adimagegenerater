@@ -1,7 +1,16 @@
+import type { ComponentType } from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { buildCardList } from '../cards/Carousel'
 import { formats } from '../../schemas/formats'
+import { FormatM1, FormatM2, FormatM4, deriveHero, type HeroData } from '../formats'
 import { parseMd, MdParseError, type ParseResult } from './parseMd'
+
+/** 단일 이미지 포맷(m1/m2/m4) 컴포넌트 매핑. m3는 마스터(캐러셀), logo는 미구현. */
+const HERO_FORMATS: Record<string, ComponentType<{ hero: HeroData }>> = {
+  m1: FormatM1,
+  m2: FormatM2,
+  m4: FormatM4,
+}
 
 /** 카드 렌더 테마(라이트/다크). html[data-theme]로 CSS 변수를 전환한다. */
 type Mode = 'light' | 'dark'
@@ -26,49 +35,42 @@ const BORDER = '#444'
 const TEXT = '#e8e8e8'
 const MUTED = '#9a9a9a'
 
-// 플랫폼 출력 규격(formats SSOT). 마스터 m3는 캐러셀로 이미 보여주므로 목록에선 함께 나열만.
-const FORMAT_LIST = Object.values(formats)
-const FORMAT_SCALE = 0.14 // 여러 규격을 한 줄에 비교하기 위한 공통 축소율
+// 플랫폼 소재로 만드는 규격만(m1/m2/m4). m3(마스터=캐러셀)·logo는 히든.
+const HERO_SPECS = Object.values(formats).filter((s) => HERO_FORMATS[s.id] != null)
+const FORMAT_SCALE = 0.14 // 한 줄에 비교하기 위한 공통 축소율
 
-/**
- * FormatFrame — 플랫폼 규격 1개를 정확한 w×h로 축소 렌더한 플레이스홀더.
- * 파생 템플릿(m1/m2/m4 재배치)은 마스터 확정 후 구현 예정이라 지금은 규격 프레임만 표시.
- * 색은 테마 토큰을 써서 라이트/다크 토글을 그대로 따른다.
- */
-function FormatFrame({ spec }: { spec: (typeof FORMAT_LIST)[number] }) {
+/** 규격 1개를 실제 히어로 소재로 축소 렌더 + 규격 라벨. */
+function FormatFrame({ spec, hero }: { spec: (typeof HERO_SPECS)[number]; hero: HeroData }) {
+  const Hero = HERO_FORMATS[spec.id]
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
       <div style={{ width: spec.w * FORMAT_SCALE, height: spec.h * FORMAT_SCALE, overflow: 'hidden' }}>
-        <div
-          style={{
-            width: spec.w,
-            height: spec.h,
-            transform: `scale(${FORMAT_SCALE})`,
-            transformOrigin: 'top left',
-            boxSizing: 'border-box',
-            background: 'var(--color-background-surface-card)',
-            color: 'var(--color-foreground-neutral-primary)',
-            border: '4px solid var(--color-stroke-outline-standard)',
-            borderRadius: 'var(--radius-medium)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 140,
-          }}
-        >
-          <div style={{ fontFamily: 'var(--typo-headline-family)', fontWeight: 800, fontSize: 180, lineHeight: 1 }}>{spec.id}</div>
-          <div style={{ fontFamily: 'var(--typo-label-family)', fontWeight: 700, fontSize: 120, lineHeight: 1, opacity: 0.75 }}>{spec.ratio}</div>
-          <div style={{ fontFamily: 'var(--typo-label-family)', fontWeight: 600, fontSize: 90, lineHeight: 1, opacity: 0.5 }}>
-            {spec.w}×{spec.h}
-          </div>
+        <div style={{ width: spec.w, height: spec.h, transform: `scale(${FORMAT_SCALE})`, transformOrigin: 'top left' }}>
+          <Hero hero={hero} />
         </div>
       </div>
       <div style={{ ...mono, fontSize: 12, color: MUTED, maxWidth: spec.w * FORMAT_SCALE, lineHeight: 1.4 }}>
         <b style={{ color: TEXT }}>{spec.id}</b> · {spec.ratio} · {spec.w}×{spec.h}
-        {spec.master ? ' · master' : ''}
         <br />
         {spec.placements.join(', ')}
+      </div>
+    </div>
+  )
+}
+
+/** 소재 그룹(단지/경매): 라벨 + m1/m2/m4 한 줄. */
+function PlatformGroup({ label, hero }: { label: string; hero: HeroData }) {
+  return (
+    <div style={{ marginBottom: 32 }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto 8px' }}>
+        <h3 style={{ fontSize: 15, margin: 0, color: '#fff' }}>{label}</h3>
+      </div>
+      <div style={{ overflowX: 'auto', paddingBottom: 8 }}>
+        <div style={{ display: 'flex', gap: CARD_GAP, alignItems: 'flex-start', width: 'max-content', padding: '0 24px' }}>
+          {HERO_SPECS.map((spec) => (
+            <FormatFrame key={spec.id} spec={spec} hero={hero} />
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -101,16 +103,33 @@ export default function PreviewPage() {
     ? result.config.content.flatMap((c) => c.rows.filter((r) => r.blur).map((r) => `${c.sectionTitle} · ${r.label}`))
     : []
 
+  // 플랫폼 소재 그룹: 콘텐츠 MD별로 파싱 → 캐러셀과 동일한 config(썸네일 일러스트 포함)로 히어로.
+  // 그룹 라벨 = 브랜드(리치고 단지/경매 브리핑).
+  const platformGroups = useMemo(
+    () =>
+      FILE_NAMES.map((f) => {
+        try {
+          const r = parseMd(MD_FILES[f])
+          return { label: r.config.brandLabel, hero: deriveHero(r.config) }
+        } catch {
+          return null
+        }
+      }).filter((g): g is { label: string; hero: HeroData } => g != null),
+    [],
+  )
+
   return (
     <div style={{ minHeight: '100vh', background: BG, color: TEXT, padding: 24, boxSizing: 'border-box' }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-        <h1 style={{ fontSize: 24, margin: '0 0 4px' }}>MD 콘텐츠 미리보기</h1>
-        <p style={{ ...mono, fontSize: 13, color: MUTED, margin: '0 0 16px' }}>
-          content/의 MD → 파서 → config → 캐러셀 렌더 (텍스트 스왑 확인)
-        </p>
+      {/* 스티키 상단 바 (전체폭): 제목 + 부제 + MD 선택 + 테마 토글 */}
+      <div style={{ position: 'sticky', top: 0, zIndex: 20, margin: '-24px -24px 16px', padding: '24px 24px 16px', background: BG, borderBottom: `1px solid ${BORDER}`, boxSizing: 'border-box' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <h1 style={{ fontSize: 24, margin: '0 0 4px', color: 'rgba(255, 255, 255, 1)' }}>MD 콘텐츠 미리보기</h1>
+          <p style={{ ...mono, fontSize: 13, color: MUTED, margin: '0 0 16px' }}>
+            content/의 MD → 파서 → config → 캐러셀 렌더 (텍스트 스왑 확인)
+          </p>
 
-        {/* MD 선택 */}
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 16 }}>
+          {/* MD 선택 */}
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <label htmlFor="md-select" style={{ fontWeight: 700 }}>
             MD 파일
           </label>
@@ -151,8 +170,11 @@ export default function PreviewPage() {
               </button>
             ))}
           </div>
+          </div>
         </div>
+      </div>
 
+      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
         {/* 파싱 에러 */}
         {parsed.error && (
           <div style={{ padding: 16, border: '1px solid #e11', borderRadius: 8, background: '#3a1414', color: '#ff9a9a', marginBottom: 16 }}>
@@ -174,11 +196,14 @@ export default function PreviewPage() {
           </div>
         )}
 
-        {/* 실제 크기 배지 */}
+        {/* 마스터 캐러셀(M3) 라벨 + 실제 크기 배지 */}
         {result && (
-          <div style={{ ...mono, fontSize: 13, color: MUTED, marginBottom: 8 }}>
-            카드 {CARD_W}×{CARD_H} · {Math.round(SCALE * 100)}% · 좌우 스크롤
-          </div>
+          <>
+            <h2 style={{ fontSize: 18, margin: '4px 0 4px', color: '#fff' }}>마스터 캐러셀 (M3)</h2>
+            <div style={{ ...mono, fontSize: 13, color: MUTED, marginBottom: 8 }}>
+              카드 {CARD_W}×{CARD_H} · {Math.round(SCALE * 100)}% · 좌우 스크롤
+            </div>
+          </>
         )}
       </div>
 
@@ -197,21 +222,17 @@ export default function PreviewPage() {
         </div>
       )}
 
-      {/* 플랫폼 규격: 캐러셀처럼 축소해 한 줄에 나열(좌우 스크롤).
-          m1/m2/m4 파생 템플릿은 마스터 확정 후 구현 예정 → 지금은 규격 프레임만. 테마 토글 반영. */}
-      <div style={{ maxWidth: 1100, margin: '24px auto 8px' }}>
-        <h2 style={{ fontSize: 18, margin: '0 0 4px' }}>플랫폼 규격</h2>
+      {/* 플랫폼 소재: 단지·경매 두 그룹, 각 m1/m2/m4(좌우 스크롤). m3·logo 히든. 테마 토글 반영.
+          일러스트는 캐러셀 썸네일과 매칭. */}
+      <div style={{ maxWidth: 1100, margin: '24px auto 12px' }}>
+        <h2 style={{ fontSize: 18, margin: '0 0 4px', color: '#fff' }}>플랫폼 소재 (M1·M2·M4)</h2>
         <p style={{ ...mono, fontSize: 12, color: MUTED, margin: 0 }}>
-          formats(SSOT) 전 규격 · {Math.round(FORMAT_SCALE * 100)}% 축소 · 파생 템플릿 미구현(플레이스홀더)
+          서브·훅·설명 + 썸네일 일러스트 · {Math.round(FORMAT_SCALE * 100)}% 축소 · m3(마스터=캐러셀)·logo 히든
         </p>
       </div>
-      <div style={{ overflowX: 'auto', paddingBottom: 24 }}>
-        <div style={{ display: 'flex', gap: CARD_GAP, alignItems: 'flex-start', width: 'max-content', padding: '0 24px' }}>
-          {FORMAT_LIST.map((spec) => (
-            <FormatFrame key={spec.id} spec={spec} />
-          ))}
-        </div>
-      </div>
+      {platformGroups.map((g) => (
+        <PlatformGroup key={g.label} label={g.label} hero={g.hero} />
+      ))}
     </div>
   )
 }

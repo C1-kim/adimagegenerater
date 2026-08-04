@@ -51,9 +51,14 @@ templates/           Vite + React + TS 프론트엔드 (렌더 대상)
     slot.ts  formats.ts  examples/
   src/
     RenderRoute.tsx      ?template=&data=&mode= 로 받는 캡처용 라우트
-    preview/PreviewPage  ?preview — MD 미리보기(캐러셀 + 플랫폼 규격 + 라이트/다크 토글)
+    preview/PreviewPage  ?preview — MD 미리보기(마스터 캐러셀 M3 + 플랫폼 소재 M1/M2/M4 + 라이트/다크 토글)
     cards/               ThumbnailCard / ContentCard / EndingCard, Carousel
     components/          아톰 (BG, Container, Badge, Row, InfoArea, ButtonLarge, RichgoLogo …)
+    formats/             플랫폼 소재(M1/M2/M4) — 콘텐츠+컴포넌트 조합
+      FormatM1/M2/M4.tsx   비율별 히어로 레이아웃
+      HeroInfo/HeroIllust/HeroBG.tsx  정보블록·일러스트·배경(공용)
+      ScaledFormat.tsx     마스터밀도(2160) 조립 → 출력규격 스케일
+      heroData.ts          캐러셀 config → 히어로 데이터(deriveHero)
     carousels/           auction.ts / aptarea.ts (config) + Storybook 스토리
     carousel/registry.ts 템플릿 id → 컴포넌트 매핑
     tokens.css           tokens.json에서 생성된 CSS 변수 (직접 수정 금지)
@@ -73,7 +78,19 @@ fonts/  assets/      폰트·정적 에셋
 | m4 | 9:16 | 1080×1920 | youtube_shorts, instagram_story_reels |
 | logo | 1:1 | 1200×1200 | google_logo |
 
-m3(마스터)에서 m1/m2/m4를 파생·재배치하는 로직은 마스터 디자인 확정 후 구현 예정.
+m1/m2/m4 히어로 소재는 구현 완료(`src/formats/`, 아래 참고). logo(1200×1200)는 미구현.
+
+## 플랫폼 소재 (M1/M2/M4)
+
+M3(마스터=캐러셀)에서 **콘텐츠와 컴포넌트를 조합**해 채널별 단일 이미지 소재를 만든다.
+각 포맷은 **한 장짜리 히어로**: `서브헤드라인 + 훅 + 설명 + 일러스트`(+ M4는 상단 로고·하단 CTA).
+
+- **레이아웃**: M1 가로(좌 텍스트·우 일러스트) / M2 정사각(상 텍스트·하 일러스트) / M4 세로(로고 → 정보 → 일러스트 → CTA)
+- **일관 타이포**: 내부를 항상 designW=2160(마스터)로 조립한 뒤 출력폭에 맞춰 스케일(M1 ×1.11, M2 ×1.0, M4 ×0.5) → 어느 비율에서도 토큰 크기가 흔들리지 않는다. (`ScaledFormat`)
+- **일러스트 = 캐러셀 썸네일 매칭**: 배지 있으면(경매) 일러스트 이미지, 없으면(단지) `ThumbnailIllust` 변형 — 콘텐츠 MD의 config를 그대로 쓴다. (`HeroIllust`)
+- **배경**: 다크 썸네일과 동일 처리(테마 블롭 + `surface-primary`). (`HeroBG`)
+- **테마**: 라이트/다크 토글을 그대로 따른다.
+- **프리뷰(`?preview`)**: `마스터 캐러셀(M3)` + `플랫폼 소재(M1·M2·M4)` 두 그룹(단지/경매)을 나열. m3·logo는 소재 목록에서 히든.
 
 ## 라이트 / 다크 테마
 
@@ -155,6 +172,7 @@ curl -X POST http://localhost:8000/render \
 ## 현재 상태
 
 - 캐러셀 2종(auction·aptarea)은 실제 렌더 가능. 콘텐츠는 `content/*.md`로 스왑한다.
+- **플랫폼 소재 M1/M2/M4 구현**(`src/formats/`) — 캐러셀 콘텐츠에서 히어로를 도출하고 썸네일 일러스트를 매칭, 라이트/다크 대응.
 - `registry`에는 토큰 배선 확인용 스모크 항목(`smoke_tokens`)만 등록. 캐러셀 카드는 프리뷰(MD→config) 경로로 렌더.
-- m1/m2/m4/logo 파생 템플릿은 규격만 정의됨(파생 재배치 로직 미구현).
+- logo(1200×1200) 규격은 미구현.
 - 라이트/다크 테마는 프리뷰·쇼케이스·렌더 출력 전 구간 지원.

@@ -86,7 +86,7 @@ export default function Row({ label, value, variant = 'default', badgeText, show
           flex: '1 0 0',
           minWidth: 0,
           alignItems: 'center',
-          gap: 'var(--space-narrow)',
+          gap: 'calc(var(--space-narrow) * 3)', // 값↔배지 간격 3배(24 → 72)
           paddingLeft: 'var(--padding-h-compact)',
           paddingRight: 'var(--padding-h-compact)',
         }}

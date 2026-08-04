@@ -32,6 +32,8 @@ class RenderRequest(BaseModel):
     template_id: str
     # 슬롯 이름 → 값.
     data: dict
+    # 렌더 테마: "light"(기본) | "dark". 다크는 파일명에 -dark 접미사로 분리 저장.
+    mode: str = "light"
 
 
 class RenderResponse(BaseModel):
@@ -74,7 +76,10 @@ async def render(req: RenderRequest) -> RenderResponse:
         raise HTTPException(status_code=422, detail=str(e)) from e
 
     # 2. 렌더
-    out_path = config.output_dir / f"{req.template_id}.{fmt}"
+    mode = "dark" if req.mode == "dark" else "light"
+    # 다크는 라이트와 덮어쓰지 않도록 파일명에 -dark 접미사.
+    suffix = "-dark" if mode == "dark" else ""
+    out_path = config.output_dir / f"{req.template_id}{suffix}.{fmt}"
     try:
         saved = await render_to_png(
             template_id=req.template_id,
@@ -84,6 +89,7 @@ async def render(req: RenderRequest) -> RenderResponse:
             config=config,
             fmt=fmt,
             max_file_size_kb=max_kb,
+            mode=mode,
         )
     except RenderError as e:
         # 용량 초과 등 렌더 규칙 위반 → 422로 명확히 구분.

@@ -21,7 +21,7 @@ export default function BG({ variant = 'blue', children }: BGProps) {
   return (
     <div
       data-node-id="20:6701"
-      style={{ position: 'relative', width: 2160, height: 2700, overflow: 'hidden', background: '#ffffff' }}
+      style={{ position: 'relative', width: 2160, height: 2700, overflow: 'hidden', background: 'var(--color-background-surface-primary)' }}
     >
       {variant === 'purple' ? (
         // Figma 20:6702 구조: 블롭 컨테이너(상단) + 내부 이미지가 컨테이너보다 크게 오버플로
@@ -50,7 +50,7 @@ export default function BG({ variant = 'blue', children }: BGProps) {
             style={{
               position: 'absolute',
               inset: 0,
-              background: 'linear-gradient(to bottom, rgba(255,255,255,0), #ffffff)',
+              background: 'linear-gradient(to bottom, transparent, var(--color-background-surface-primary))',
               pointerEvents: 'none',
             }}
           />

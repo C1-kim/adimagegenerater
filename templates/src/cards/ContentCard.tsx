@@ -23,7 +23,7 @@ export default function ContentCard({
   summary,
 }: ContentCardProps) {
   return (
-    <div style={{ position: 'relative', width: 2160, height: 2700, background: '#ffffff' }}>
+    <div style={{ position: 'relative', width: 2160, height: 2700, background: 'var(--color-background-surface-card)' }}>
       <div style={{ display: 'flex', flexDirection: 'column', width: 2160, height: 2700, paddingTop: 120, boxSizing: 'border-box' }}>
         <Container title={brandLabel} pagination={pagination} />
 

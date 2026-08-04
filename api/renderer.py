@@ -44,12 +44,19 @@ class RenderConfig:
     timeout_ms: int = 15_000
 
 
-def build_render_url(server_url: str, template_id: str, data: dict) -> str:
-    """?template=&data= 쿼리를 붙인 렌더 URL을 만든다. data는 base64(JSON)."""
+def build_render_url(
+    server_url: str, template_id: str, data: dict, mode: str = "light"
+) -> str:
+    """?template=&data=&mode= 쿼리를 붙인 렌더 URL을 만든다. data는 base64(JSON).
+
+    mode: "light"(기본) | "dark". dark면 RenderRoute가 html[data-theme='dark']로 렌더한다.
+    """
     raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
     encoded = base64.b64encode(raw).decode("ascii")
-    query = urlencode({"template": template_id, "data": encoded})
-    return f"{server_url.rstrip('/')}/?{query}"
+    params = {"template": template_id, "data": encoded}
+    if mode == "dark":
+        params["mode"] = "dark"
+    return f"{server_url.rstrip('/')}/?{urlencode(params)}"
 
 
 def _save_capture(
@@ -103,12 +110,14 @@ async def render_to_png(
     config: RenderConfig,
     fmt: str = "png",
     max_file_size_kb: int | None = None,
+    mode: str = "light",
 ) -> Path:
     """렌더 URL을 열어 캡처 노드를 지정 포맷으로 저장하고 경로를 반환한다.
 
     DSF 1.0이면 출력 픽셀 = size. (함수명은 히스토리상 png지만 fmt로 포맷 지정)
+    mode: "light"(기본) | "dark" — 다크 토큰으로 렌더.
     """
-    url = build_render_url(config.template_server_url, template_id, data)
+    url = build_render_url(config.template_server_url, template_id, data, mode)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     async with async_playwright() as p:

@@ -9,6 +9,8 @@
   --color-foreground-neutral-secondary: #18253d99;
   --color-foreground-on-button: #ffffff;
   --color-foreground-semantic-core: #3182f6;
+  --color-background-surface-primary: #ffffff;
+  --color-background-surface-card: #ffffff;
   --color-background-surface-intense: #56698f0f;
   --color-background-surface-badge: #ffffff99;
   --color-stroke-outline-standard: #18253d14;
@@ -78,6 +80,17 @@
   --typo-row-badge-size: 54px;
   --typo-row-badge-line-height: 77px;
   --typo-row-badge-letter-spacing: -2px;
+}
+
+[data-theme='dark'] {
+  --color-foreground-neutral-primary: #ffffff;
+  --color-foreground-neutral-secondary: #ffffff99;
+  --color-background-surface-primary: #070913;
+  --color-background-surface-card: #0b0f19;
+  --color-background-surface-intense: #ffffff1f;
+  --color-background-surface-badge: #ffffff29;
+  --color-stroke-outline-standard: #ffffff29;
+  --color-stroke-outline-intense: #3182f699;
 }
 
 .typo-header-title {

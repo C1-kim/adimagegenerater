@@ -1,6 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { buildCardList } from '../cards/Carousel'
+import { formats } from '../../schemas/formats'
 import { parseMd, MdParseError, type ParseResult } from './parseMd'
+
+/** 카드 렌더 테마(라이트/다크). html[data-theme]로 CSS 변수를 전환한다. */
+type Mode = 'light' | 'dark'
 
 // content/ 의 모든 md 파일을 raw 문자열로 로드(빌드 시 glob).
 const MD_FILES = import.meta.glob('/content/*.md', { query: '?raw', eager: true, import: 'default' }) as Record<
@@ -22,8 +26,64 @@ const BORDER = '#444'
 const TEXT = '#e8e8e8'
 const MUTED = '#9a9a9a'
 
+// 플랫폼 출력 규격(formats SSOT). 마스터 m3는 캐러셀로 이미 보여주므로 목록에선 함께 나열만.
+const FORMAT_LIST = Object.values(formats)
+const FORMAT_SCALE = 0.14 // 여러 규격을 한 줄에 비교하기 위한 공통 축소율
+
+/**
+ * FormatFrame — 플랫폼 규격 1개를 정확한 w×h로 축소 렌더한 플레이스홀더.
+ * 파생 템플릿(m1/m2/m4 재배치)은 마스터 확정 후 구현 예정이라 지금은 규격 프레임만 표시.
+ * 색은 테마 토큰을 써서 라이트/다크 토글을 그대로 따른다.
+ */
+function FormatFrame({ spec }: { spec: (typeof FORMAT_LIST)[number] }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
+      <div style={{ width: spec.w * FORMAT_SCALE, height: spec.h * FORMAT_SCALE, overflow: 'hidden' }}>
+        <div
+          style={{
+            width: spec.w,
+            height: spec.h,
+            transform: `scale(${FORMAT_SCALE})`,
+            transformOrigin: 'top left',
+            boxSizing: 'border-box',
+            background: 'var(--color-background-surface-card)',
+            color: 'var(--color-foreground-neutral-primary)',
+            border: '4px solid var(--color-stroke-outline-standard)',
+            borderRadius: 'var(--radius-medium)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 140,
+          }}
+        >
+          <div style={{ fontFamily: 'var(--typo-headline-family)', fontWeight: 800, fontSize: 180, lineHeight: 1 }}>{spec.id}</div>
+          <div style={{ fontFamily: 'var(--typo-label-family)', fontWeight: 700, fontSize: 120, lineHeight: 1, opacity: 0.75 }}>{spec.ratio}</div>
+          <div style={{ fontFamily: 'var(--typo-label-family)', fontWeight: 600, fontSize: 90, lineHeight: 1, opacity: 0.5 }}>
+            {spec.w}×{spec.h}
+          </div>
+        </div>
+      </div>
+      <div style={{ ...mono, fontSize: 12, color: MUTED, maxWidth: spec.w * FORMAT_SCALE, lineHeight: 1.4 }}>
+        <b style={{ color: TEXT }}>{spec.id}</b> · {spec.ratio} · {spec.w}×{spec.h}
+        {spec.master ? ' · master' : ''}
+        <br />
+        {spec.placements.join(', ')}
+      </div>
+    </div>
+  )
+}
+
 export default function PreviewPage() {
   const [selected, setSelected] = useState(FILE_NAMES[0] ?? '')
+  const [mode, setMode] = useState<Mode>('dark') // 다크모드 디폴트
+
+  // 토글 → html[data-theme] 세팅. 카드의 --color-* 변수가 캐스케이드로 다크 오버라이드를 받는다.
+  useEffect(() => {
+    const root = document.documentElement
+    if (mode === 'dark') root.dataset.theme = 'dark'
+    else delete root.dataset.theme
+  }, [mode])
 
   const parsed: { result?: ParseResult; error?: string } = useMemo(() => {
     if (!selected) return { error: '선택된 MD가 없습니다' }
@@ -67,6 +127,30 @@ export default function PreviewPage() {
             ))}
           </select>
           <span style={{ ...mono, fontSize: 13, color: MUTED }}>선택: {baseName(selected)}</span>
+
+          {/* 라이트/다크 토글 */}
+          <div role="group" aria-label="테마" style={{ marginLeft: 'auto', display: 'inline-flex', border: `1px solid ${BORDER}`, borderRadius: 6, overflow: 'hidden' }}>
+            {(['light', 'dark'] as Mode[]).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMode(m)}
+                aria-pressed={mode === m}
+                style={{
+                  ...mono,
+                  fontSize: 13,
+                  padding: '6px 14px',
+                  border: 'none',
+                  cursor: 'pointer',
+                  background: mode === m ? '#3182f6' : PANEL,
+                  color: mode === m ? '#fff' : MUTED,
+                  fontWeight: mode === m ? 700 : 400,
+                }}
+              >
+                {m === 'light' ? '라이트' : '다크'}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* 파싱 에러 */}
@@ -112,6 +196,22 @@ export default function PreviewPage() {
           </div>
         </div>
       )}
+
+      {/* 플랫폼 규격: 캐러셀처럼 축소해 한 줄에 나열(좌우 스크롤).
+          m1/m2/m4 파생 템플릿은 마스터 확정 후 구현 예정 → 지금은 규격 프레임만. 테마 토글 반영. */}
+      <div style={{ maxWidth: 1100, margin: '24px auto 8px' }}>
+        <h2 style={{ fontSize: 18, margin: '0 0 4px' }}>플랫폼 규격</h2>
+        <p style={{ ...mono, fontSize: 12, color: MUTED, margin: 0 }}>
+          formats(SSOT) 전 규격 · {Math.round(FORMAT_SCALE * 100)}% 축소 · 파생 템플릿 미구현(플레이스홀더)
+        </p>
+      </div>
+      <div style={{ overflowX: 'auto', paddingBottom: 24 }}>
+        <div style={{ display: 'flex', gap: CARD_GAP, alignItems: 'flex-start', width: 'max-content', padding: '0 24px' }}>
+          {FORMAT_LIST.map((spec) => (
+            <FormatFrame key={spec.id} spec={spec} />
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

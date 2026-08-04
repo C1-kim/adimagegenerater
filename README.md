@@ -1,29 +1,86 @@
 # ad-factory
 
-피그마로 만든 광고 소재 템플릿(캐러셀/구글/메타)을 React 컴포넌트로 이식하고,
+피그마로 만든 광고 소재 템플릿(캐러셀/구글/메타, 채널별 여러 케이스)을 React 컴포넌트로 이식하고,
 텍스트·이미지 슬롯만 교체해 Playwright로 지정 사이즈 이미지를 렌더링하는 파이프라인.
 
 디자인 가이드는 프롬프트가 아니라 **토큰 파일 + 슬롯 스키마**로 강제한다.
 개발 규칙은 [CLAUDE.md](./CLAUDE.md) 참고.
 
+## 핵심 아이디어
+
+> **디자인 규칙을 말(프롬프트)로 지키지 않고, 토큰과 스키마로 강제한다.**
+
+- **토큰**: 색·폰트·간격은 `tokens/tokens.json`(피그마 Variables 추출본)에서만 나온다.
+  컴포넌트에 hex·px 하드코딩 금지 → CSS 변수로만 참조. 디자인을 바꾸려면 값이 아니라 토큰을 바꾼다.
+- **스키마**: 슬롯(글자·이미지 자리)의 타입·최대 길이·비율, 출력 규격(사이즈·포맷·용량)은
+  `templates/schemas/`가 유일한 진실의 원천(SSOT). max를 넘으면 임의로 자르지 않고 **렌더를 중단**한다.
+
+## 소재 종류 (실제 렌더 가능한 캐러셀 2종)
+
+| 코드 | 이름 | 테마색 | 내용 |
+|---|---|---|---|
+| **`auction`** | **경매 브리핑** | blue | 법원 경매 물건(감정가·최저매각가·유찰 등) 브리핑. 예: `content/auction-eunma.md` |
+| **`aptarea`** | **단지 브리핑** | purple | 아파트 단지·미래가격 브리핑(시세·개요·호재·AI 예측). 예: `content/aptarea-unjeong.md` |
+
+각 캐러셀은 5장 구성: **썸네일 → 콘텐츠 ×3 → 엔딩**.
+
+## 파이프라인
+
+```
+templates/content/*.md (카피)  →  parseMd  →  config
+        ↓
+React 컴포넌트 (아톰 → 카드 3종 → 캐러셀), 색/폰트는 토큰 CSS 변수
+        ↓
+api (FastAPI) POST /render : 스키마 로드 → 슬롯·정책 검증 → 렌더
+        ↓
+Playwright가 RenderRoute(#capture-root)를 스키마 사이즈 그대로 캡처 → PNG/JPG 저장(용량 강제)
+```
+
 ## 구조
 
 ```
 api/                 FastAPI 백엔드 (렌더 오케스트레이션)
-  main.py              POST /render 엔드포인트
-  renderer.py          Playwright 캡처 로직
+  main.py              POST /render 엔드포인트 (스키마 로드 → 검증 → 렌더)
+  renderer.py          Playwright 캡처 로직 (사이즈·포맷·용량 강제, mode=light/dark)
+  policy*.py           카피 표기 정책(기호 금지 등) 차단
+  validation.py        슬롯 검증
 templates/           Vite + React + TS 프론트엔드 (렌더 대상)
-  schemas/             슬롯·템플릿 스키마 (단일 진실 원천, zod)
-    slot.ts
-    examples/carousel-case-a.ts
+  content/*.md         소재 카피 (auction-eunma.md, aptarea-unjeong.md)
+  schemas/             슬롯·포맷 스키마 (SSOT, zod)
+    slot.ts  formats.ts  examples/
   src/
-    RenderRoute.tsx    ?template=&data= 로 받는 캡처용 라우트
-    carousel/registry.ts  템플릿 id → 컴포넌트 매핑
+    RenderRoute.tsx      ?template=&data=&mode= 로 받는 캡처용 라우트
+    preview/PreviewPage  ?preview — MD 미리보기(캐러셀 + 플랫폼 규격 + 라이트/다크 토글)
+    cards/               ThumbnailCard / ContentCard / EndingCard, Carousel
+    components/          아톰 (BG, Container, Badge, Row, InfoArea, ButtonLarge, RichgoLogo …)
+    carousels/           auction.ts / aptarea.ts (config) + Storybook 스토리
+    carousel/registry.ts 템플릿 id → 컴포넌트 매핑
+    tokens.css           tokens.json에서 생성된 CSS 변수 (직접 수정 금지)
 tokens/              tokens.json (피그마 Variables 추출물, 손수정 금지)
-docs/                template-catalog.md, design-guide.md
-output/              렌더 결과 PNG (gitignore)
+docs/                template-catalog.md, carousel-structure.md, design-guide.md …
+output/              렌더 결과 이미지 (gitignore)
 fonts/  assets/      폰트·정적 에셋
 ```
+
+## 플랫폼 출력 규격 (`schemas/formats.ts`)
+
+| id | 비율 | 픽셀 | 게재 위치 |
+|---|---|---|---|
+| m1 | 1.91:1 | 2400×1256 | google_discover, gmail, gdn |
+| m2 | 1:1 | 2160×2160 | google_all, meta_carousel |
+| **m3** | 4:5 | 2160×2700 | instagram_feed **(마스터 = 캐러셀 카드)** |
+| m4 | 9:16 | 1080×1920 | youtube_shorts, instagram_story_reels |
+| logo | 1:1 | 1200×1200 | google_logo |
+
+m3(마스터)에서 m1/m2/m4를 파생·재배치하는 로직은 마스터 디자인 확정 후 구현 예정.
+
+## 라이트 / 다크 테마
+
+- 토큰에 다크 오버라이드를 등록해(`tokens.json`의 `color-dark`) `[data-theme='dark']` 블록으로 생성한다.
+  라이트와 값이 다른 토큰만 등록하고 나머지는 `:root`를 상속한다.
+- **프리뷰·쇼케이스**: 라이트/다크 토글로 즉시 전환(`html[data-theme]` 세팅 → CSS 변수 캐스케이드).
+- **렌더 출력**: `?mode=dark`(또는 `/render` 요청 `"mode": "dark"`)로 다크 이미지를 출력한다.
+  다크는 파일명에 `-dark` 접미사로 라이트와 분리 저장된다.
 
 ## 사전 준비
 
@@ -47,11 +104,12 @@ pnpm dev
 ```
 
 `http://localhost:5173/` 에서 뜬다.
-캡처용 렌더 화면은 쿼리로 접근한다:
 
-```
-http://localhost:5173/?template=<id>&data=<base64(JSON)>
-```
+- **MD 미리보기**: `http://localhost:5173/?preview` (캐러셀 + 플랫폼 규격, 라이트/다크 토글)
+- **캡처용 렌더 화면**:
+  ```
+  http://localhost:5173/?template=<id>&data=<base64(JSON)>&mode=<light|dark>
+  ```
 
 ### 2) 백엔드 API
 
@@ -70,12 +128,13 @@ uv run uvicorn api.main:app --reload --port 8000
 curl -X POST http://localhost:8000/render \
   -H 'Content-Type: application/json' \
   -d '{
-    "template_id": "carousel-case-a",
-    "size": {"w": 1080, "h": 1080},
-    "data": {"headline": "예시", "subcopy": "예시", "cta": "지금 구매"}
+    "template_id": "smoke_tokens",
+    "data": {"headline": "예시"},
+    "mode": "dark"
   }'
 ```
 
+> 렌더 파라미터(size/format/maxFileSizeKB)는 요청이 아니라 **스키마(SSOT)에서** 읽는다.
 > 백엔드가 렌더할 때 프론트엔드 개발 서버(`TEMPLATE_SERVER_URL`)가 떠 있어야 한다.
 
 ## 디자인 토큰 & 폰트
@@ -86,8 +145,15 @@ curl -X POST http://localhost:8000/render \
 - 폰트 **SUIT Variable**은 CDN 웹폰트로 로드한다(로컬 폰트 파일 없음).
   따라서 **렌더 환경에 인터넷 접근이 필요**하다. 오프라인이면 대체(fallback) 폰트로 렌더된다.
 
-## 현재 상태 (스켈레톤)
+## 콘텐츠 표기 규칙 (카피/데이터)
 
-- 슬롯 검증(`validate_slots`)은 흐름만 잡힌 스텁 — 스키마 기준 검증 미연동
-- `registry`는 비어 있음 — 실제 템플릿 컴포넌트 미구현
-- `tokens/tokens.json` 미생성 — 피그마 추출 전이므로 디자인 값은 플레이스홀더
+- 연도 뒤에는 항상 "년"을 붙인다(MD에 없어도 파서가 자동 보정). `2024` → `2024년`.
+- 화살표·아이콘성 특수문자(`→ ▲ ★` 등) 금지. 방향·비교는 단어로: `이하 / 이상 / 증가 / 예정`.
+  (구글 SYMBOLS 정책. `api/policy.py`가 렌더 파이프라인에서 차단한다.)
+
+## 현재 상태
+
+- 캐러셀 2종(auction·aptarea)은 실제 렌더 가능. 콘텐츠는 `content/*.md`로 스왑한다.
+- `registry`에는 토큰 배선 확인용 스모크 항목(`smoke_tokens`)만 등록. 캐러셀 카드는 프리뷰(MD→config) 경로로 렌더.
+- m1/m2/m4/logo 파생 템플릿은 규격만 정의됨(파생 재배치 로직 미구현).
+- 라이트/다크 테마는 프리뷰·쇼케이스·렌더 출력 전 구간 지원.

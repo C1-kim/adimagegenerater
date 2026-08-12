@@ -6,6 +6,7 @@ import illustLeader from '../assets/figma/thumb-illust-leader.png'
 import illustAuction from '../assets/figma/auction-illust.png'
 import illustAuctionEnding from '../assets/figma/auction-ending-illust.png'
 import illustAptareaEnding from '../assets/figma/aptarea-ending-illust.png'
+import illustRanking from '../assets/figma/thumb-illust-ranking.png'
 
 /**
  * ThumbnailIllust — Figma component 118:2524 (property1 변형)
@@ -13,7 +14,7 @@ import illustAptareaEnding from '../assets/figma/aptarea-ending-illust.png'
  * 미래가격(단지) 썸네일 3D 일러스트. 유형별 5종.
  * 원본 비율 1624:969 (h880 기준).
  */
-export type ThumbnailIllustVariant = '기본' | '호재' | '재건축' | '갭투자' | '대장주' | '경매' | '경매엔딩' | '단지엔딩'
+export type ThumbnailIllustVariant = '기본' | '호재' | '재건축' | '갭투자' | '대장주' | '경매' | '경매엔딩' | '단지엔딩' | '랭킹'
 
 const SRC: Record<ThumbnailIllustVariant, string> = {
   기본: illustBasic,
@@ -24,6 +25,7 @@ const SRC: Record<ThumbnailIllustVariant, string> = {
   경매: illustAuction, // 경매 썸네일 일러스트(빌딩+경매봉)
   경매엔딩: illustAuctionEnding, // 경매 엔딩 일러스트
   단지엔딩: illustAptareaEnding, // 단지 엔딩 일러스트
+  랭킹: illustRanking, // 랭킹 일러스트(아파트 무리+별 메달+돋보기, 투명 배경)
 }
 
 /** 캐러셀 성격(텍스트)에서 일러스트 유형을 자동 감지. 매칭 없으면 '기본'. */

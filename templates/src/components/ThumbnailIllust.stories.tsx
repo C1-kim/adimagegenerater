@@ -6,7 +6,7 @@ const meta: Meta<typeof ThumbnailIllust> = { title: 'Components/ThumbnailIllust'
 export default meta
 type Story = StoryObj<typeof ThumbnailIllust>
 
-const VARIANTS: ThumbnailIllustVariant[] = ['기본', '호재', '재건축', '갭투자', '대장주', '경매', '경매엔딩', '단지엔딩']
+const VARIANTS: ThumbnailIllustVariant[] = ['기본', '호재', '재건축', '갭투자', '대장주', '경매', '경매엔딩', '단지엔딩', '랭킹']
 
 export const AllVariants: Story = {
   render: () => (

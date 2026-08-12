@@ -80,9 +80,19 @@ export default function Calendar({ year, month, events = [], holidays = [], high
       <div style={{ height: WEEKLABEL_H, flexShrink: 0 }}>
         <WeekLabel />
       </div>
-      {/* 주 행: 각 주 = day 7개. 남은 높이를 주 수(4·5·6)에 따라 균등 분배(flex 1). */}
+      {/* 주 행: 각 주 = day 7개. 남은 높이를 주 수(4·5·6)에 따라 균등 분배(flex 1).
+          각 주 행 하단에 구분선(outline-standard). 단, 맨 아래 주 행은 스트로크 없음(Figma 실측). */}
       {weeks.map((week, wi) => (
-        <div key={wi} style={{ display: 'flex', flex: '1 0 0', minHeight: 0 }}>
+        <div
+          key={wi}
+          style={{
+            display: 'flex',
+            flex: '1 0 0',
+            minHeight: 0,
+            borderBottom: wi < weeks.length - 1 ? '4px solid var(--color-stroke-outline-standard)' : undefined,
+            boxSizing: 'border-box',
+          }}
+        >
           {week.map((c, di) => (
             <CalendarDay
               key={di}

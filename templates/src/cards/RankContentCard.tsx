@@ -15,9 +15,13 @@ import type { RankCardCommon, RankContentData } from './types'
  *
  * 헤더 텍스트색: 배경 사진 상단 밝기를 자동 감지해 전환한다.
  *  - 상단이 밝으면(하늘 등) 어두운 텍스트, 어두우면 흰 텍스트 → 어떤 사진이 와도 헤더 가독성 확보.
- *  - RankInfoArea(하단)는 Dim으로 항상 어두우므로 tone="onDark"(흰색) 고정.
+ *  - 하단 Dim+RankInfoArea는 theme에 따라 전환:
+ *    dark = 어두운 딤 + 흰 텍스트 / light = 흰 딤 + 어두운 텍스트.
  */
-export interface RankContentCardProps extends RankCardCommon, RankContentData {}
+export interface RankContentCardProps extends RankCardCommon, RankContentData {
+  /** 카드 테마. 하단 Dim/RankInfoArea 톤을 정한다(기본 dark). */
+  theme?: 'light' | 'dark'
+}
 
 // 헤더 온-라이트(밝은 배경 위) 텍스트색. 토큰 테마 스코프가 카드 로컬에 안 걸려(전역 다크 상속)
 // 여기서 직접 지정한다. 흰색은 on-button 토큰을 쓰고, 어두운색만 로컬 상수(= tokens 라이트 neutral값).
@@ -73,7 +77,9 @@ export default function RankContentCard({
   description,
   bgImage,
   mood = '낮',
+  theme = 'dark',
 }: RankContentCardProps) {
+  const isLight = theme === 'light'
   const resolvedSrc = bgImage ?? bgImageDefault
   const headerOnLight = useHeaderOnLight(resolvedSrc)
 
@@ -86,9 +92,9 @@ export default function RankContentCard({
 
   return (
     <div style={{ position: 'relative', width: 2160, height: 2700, overflow: 'hidden' }}>
-      {/* 배경 레이어: 사진 → 딤(둘 다 카드 전체) */}
+      {/* 배경 레이어: 사진 → 딤(둘 다 카드 전체). 딤 방향은 테마에 따라(어두움/밝음). */}
       <BgImage src={bgImage} mood={mood} />
-      <Dim />
+      <Dim tone={isLight ? 'light' : 'dark'} />
 
       {/* 전경: 헤더(상단) + RankInfoArea(하단) */}
       <div style={{ position: 'relative', zIndex: 1, height: '100%', display: 'flex', flexDirection: 'column', paddingTop: 120, paddingBottom: 122, boxSizing: 'border-box' }}>
@@ -97,7 +103,7 @@ export default function RankContentCard({
           <Container title={brandLabel} pagination={pagination} />
         </div>
         <div style={{ marginTop: 'auto' }}>
-          <RankInfoArea rank={rank} aptaddress={aptaddress} aptname={aptname} value={value} graph={graph} description={description} tone="onDark" />
+          <RankInfoArea rank={rank} aptaddress={aptaddress} aptname={aptname} value={value} graph={graph} description={description} tone={isLight ? 'onLight' : 'onDark'} />
         </div>
       </div>
     </div>

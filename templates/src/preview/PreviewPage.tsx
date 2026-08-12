@@ -99,7 +99,7 @@ export default function PreviewPage() {
 
   const result = parsed.result
   // 랭킹은 별도 빌더/config 구조. auction·aptarea는 기존 캐러셀.
-  const cards = !result ? [] : result.kind === 'ranking' ? buildRankingCardList(result.config) : buildCardList(result.config)
+  const cards = !result ? [] : result.kind === 'ranking' ? buildRankingCardList(result.config, mode) : buildCardList(result.config)
   const totalCards = cards.length
   const blurRows =
     result && result.kind === 'carousel'

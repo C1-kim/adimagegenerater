@@ -17,31 +17,53 @@ function Frame({ children }: { children: React.ReactNode }) {
   return <div style={{ position: 'relative', width: FRAME_W, height: FRAME_H }}>{children}</div>
 }
 
-// 실제 기본 단지 사진 위에 Dim을 얹어 하단만 어두워지는지 확인.
-export const OverPhoto: Story = {
+// 다크: 아래로 갈수록 어두워짐(#020a17). 흰 텍스트용(콘텐츠 카드 다크모드).
+export const Dark: Story = {
+  name: '사진 + Dim (다크)',
   render: () => (
     <Stack>
       <Scaled width={FRAME_W} height={FRAME_H} scale={SCALE}>
         <Frame>
           <BgImage />
-          <Dim />
+          <Dim tone="dark" />
         </Frame>
       </Scaled>
     </Stack>
   ),
 }
 
-// 합쳐보는 스토리: [사진 + 그 위 Dim] 겹쳐 실제 배경 느낌 확인(RankInfoArea는 넣지 않는다).
-export const PhotoWithDim: Story = {
-  name: '사진 + Dim 합성',
+// 라이트: 아래로 갈수록 밝아짐(흰색). 어두운 텍스트용(콘텐츠 카드 라이트모드).
+export const Light: Story = {
+  name: '사진 + Dim (라이트·화이트)',
   render: () => (
     <Stack>
       <Scaled width={FRAME_W} height={FRAME_H} scale={SCALE}>
         <Frame>
           <BgImage />
-          <Dim />
+          <Dim tone="light" />
         </Frame>
       </Scaled>
     </Stack>
+  ),
+}
+
+// 다크/라이트 나란히 비교.
+export const ToneCompare: Story = {
+  name: '다크 vs 라이트 비교',
+  render: () => (
+    <div style={{ display: 'flex', gap: 24, padding: 24, flexWrap: 'wrap' }}>
+      <Scaled width={FRAME_W} height={FRAME_H} scale={SCALE}>
+        <Frame>
+          <BgImage />
+          <Dim tone="dark" />
+        </Frame>
+      </Scaled>
+      <Scaled width={FRAME_W} height={FRAME_H} scale={SCALE}>
+        <Frame>
+          <BgImage />
+          <Dim tone="light" />
+        </Frame>
+      </Scaled>
+    </div>
   ),
 }

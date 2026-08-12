@@ -1,29 +1,39 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import BriefingIllust from './BriefingIllust'
+import BriefingIllust, { type BriefingIllustType } from './BriefingIllust'
+import { Scaled } from './_story-utils'
 
 const meta: Meta<typeof BriefingIllust> = { title: 'Components/BriefingIllust', component: BriefingIllust }
 export default meta
 type Story = StoryObj<typeof BriefingIllust>
 
-// 어두운 배경 위에 올려 회색 박스 없이 투명하게 보이는지 확인.
-// 부모(width 900)가 크기를 정하고, 일러스트는 비율 유지하며 스케일된다.
-export const Ranking: Story = {
-  render: () => (
-    <div style={{ background: '#0b0f19', padding: 48, display: 'inline-block' }}>
-      <div style={{ width: 900 }}>
-        <BriefingIllust type="ranking" />
-      </div>
-    </div>
-  ),
-}
+// 에셋이 연결된 유형만(현재 ranking). 유형 추가 시 이 배열에 넣는다.
+const VARIANTS: BriefingIllustType[] = ['ranking']
 
-// 부모 크기에 따라 비율 유지하며 스케일되는지(작은 폭) 확인.
-export const RankingSmall: Story = {
+// 표시 규격. 폭 1475(원본 노드 폭), 높이는 에셋 비율(2950:2212) 유지.
+const W = 1475
+const H = Math.round(W * (2212 / 2950))
+
+// ThumbnailIllust와 동일한 All Variants 형식 + 어두운 배경(투명 확인).
+export const AllVariants: Story = {
   render: () => (
-    <div style={{ background: '#0b0f19', padding: 48, display: 'inline-block' }}>
-      <div style={{ width: 420 }}>
-        <BriefingIllust type="ranking" />
-      </div>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 40,
+        alignItems: 'flex-start',
+        padding: 24,
+        background: '#0b0f19',
+      }}
+    >
+      {VARIANTS.map((v) => (
+        <div key={v}>
+          <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 13, marginBottom: 6, color: '#e8e8e8' }}>{v}</div>
+          <Scaled width={W} height={H} scale={0.3}>
+            <BriefingIllust type={v} />
+          </Scaled>
+        </div>
+      ))}
     </div>
   ),
 }

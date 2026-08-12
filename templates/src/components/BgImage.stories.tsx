@@ -35,8 +35,9 @@ export const Cover: Story = {
   ),
 }
 
-// src 없을 때 옅은 placeholder.
-export const NoSrc: Story = {
+// src 미연결 시: 피그마 기본 단지 사진(심볼 225:3402 "낮")이 뜨는지 확인.
+export const Default: Story = {
+  name: '기본 이미지(src 미연결)',
   render: () => (
     <Stack>
       <Scaled width={FRAME_W} height={FRAME_H} scale={SCALE}>

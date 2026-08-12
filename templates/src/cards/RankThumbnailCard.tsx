@@ -20,7 +20,7 @@ const GLOW_H = 880
 
 export default function RankThumbnailCard({ brandLabel, pagination, dateBadge, hook, sub }: RankThumbnailCardProps) {
   return (
-    <BG variant="purple">
+    <BG variant="blue">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 80, width: 2160, paddingTop: 120, boxSizing: 'border-box' }}>
         <Container title={brandLabel} pagination={pagination} />
 

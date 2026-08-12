@@ -20,7 +20,7 @@ const GLOW_H = 880
 
 export default function RankEndingCard({ copy, buttonText }: RankEndingCardProps) {
   return (
-    <BG variant="purple">
+    <BG variant="blue">
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 2160 }}>
         <div style={{ marginTop: 360 }}>
           <RichgoLogo />

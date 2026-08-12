@@ -15,3 +15,14 @@ export const Default: Story = {
     </Stack>
   ),
 }
+
+// Variant2: 타이틀 + 라벨 뱃지 wrap(달력 포스트 하단 범례).
+export const Variant2: Story = {
+  render: () => (
+    <Stack>
+      <Scaled width={1920} height={340} scale={0.4}>
+        <TextContainer variant="Variant2" title="이번 달 청약 캘린더" badges={['강일/토지임대', '송파/특공', '분당', '부동산 토론회']} />
+      </Scaled>
+    </Stack>
+  ),
+}

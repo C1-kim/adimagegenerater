@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import Dim from './Dim'
 import BgImage from './BgImage'
 import { Scaled, Stack } from './_story-utils'
-import { PHOTO_LANDSCAPE } from './_bgimage-fixtures'
 
 const meta: Meta<typeof Dim> = { title: 'Components/Dim', component: Dim }
 export default meta
@@ -18,13 +17,13 @@ function Frame({ children }: { children: React.ReactNode }) {
   return <div style={{ position: 'relative', width: FRAME_W, height: FRAME_H }}>{children}</div>
 }
 
-// 밝은 사진 위에 Dim을 얹어 하단만 어두워지는지 확인.
+// 실제 기본 단지 사진 위에 Dim을 얹어 하단만 어두워지는지 확인.
 export const OverPhoto: Story = {
   render: () => (
     <Stack>
       <Scaled width={FRAME_W} height={FRAME_H} scale={SCALE}>
         <Frame>
-          <BgImage src={PHOTO_LANDSCAPE} />
+          <BgImage />
           <Dim />
         </Frame>
       </Scaled>
@@ -39,7 +38,7 @@ export const PhotoWithDim: Story = {
     <Stack>
       <Scaled width={FRAME_W} height={FRAME_H} scale={SCALE}>
         <Frame>
-          <BgImage src={PHOTO_LANDSCAPE} alt="단지 사진" />
+          <BgImage />
           <Dim />
         </Frame>
       </Scaled>

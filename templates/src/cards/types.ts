@@ -55,3 +55,49 @@ export interface CardCommon {
   brandLabel: string
   pagination: string // "N/총" — 캐러셀이 자동 산출
 }
+
+// ─────────────────────────────────────────────────────────────
+// 랭킹 캐러셀(메타/인스타 단독) — auction/aptarea 와 별개 구조.
+//  썸네일(BG+일러) / 콘텐츠(사진+딤+RankInfoArea) / 엔딩(로고+일러+CTA)
+// ─────────────────────────────────────────────────────────────
+
+/** 랭킹 썸네일 데이터. */
+export interface RankThumbnailData {
+  dateBadge: string // 기준일·조건 (InfoArea subheadline)
+  hook: string // 훅 (InfoArea headline, \n 허용)
+  sub: string // 보조 설명 (InfoArea description, \n 허용)
+}
+
+/** 랭킹 콘텐츠(단지 1개 = 카드 1장) 데이터. */
+export interface RankContentData {
+  rank: number // 순위 → RankContainer(금/은/동/다크 자동)
+  aptaddress: string // 지역
+  aptname: string // 단지명
+  value: string // 지수(예 "77%")
+  graph: number[] // 시세 → 미니차트
+  description: string // 보조 설명
+  bgImage?: string // 배경 사진 src. 없으면 BgImage 기본(낮) 사진.
+  mood?: '낮' // 분위기(지금은 낮만)
+}
+
+/** 랭킹 엔딩 데이터. */
+export interface RankEndingData {
+  copy: string // 중앙 헤드라인(\n 허용)
+  buttonText: string
+}
+
+/** 랭킹 캐러셀 config. 메타/인스타 4:5 단독. */
+export interface RankingConfig {
+  channel: 'meta'
+  format: 'insta-4x5'
+  brandLabel: string
+  thumbnail: RankThumbnailData
+  content: RankContentData[]
+  ending: RankEndingData
+}
+
+/** 랭킹 카드 공통 props. */
+export interface RankCardCommon {
+  brandLabel: string
+  pagination: string // "N/총"
+}

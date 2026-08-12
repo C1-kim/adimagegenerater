@@ -72,7 +72,7 @@ export default function RankInfoArea({
         {/* 왼쪽 그룹 */}
         <div style={{ display: 'flex', gap: RAW.leftGroupGap, alignItems: 'center', flex: '1 1 0', minWidth: 0 }}>
           <RankContainer rank={rank} />
-          <div style={{ display: 'flex', flexDirection: 'column', gap: RAW.contentGap, minWidth: 0 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: RAW.contentGap, minWidth: 0, textAlign: 'left' }}>
             <span className="typo-subtitle" style={{ ...secondaryStyle, wordBreak: 'keep-all' }}>
               {aptaddress}
             </span>
@@ -94,8 +94,20 @@ export default function RankInfoArea({
         </div>
       </div>
 
-      {/* 설명: 카피를 최대 3줄로 작성(RAW.descMaxLines). 코드는 자동 truncate하지 않는다 — 넘쳐도 그대로. */}
-      <span className="typo-subtitle" style={{ color: cPrimary, width: '100%', wordBreak: 'keep-all' }}>
+      {/* 설명: 카피를 최대 3줄로 작성(RAW.descMaxLines). 코드는 자동 truncate하지 않는다 — 넘쳐도 그대로.
+          높이는 3줄분으로 고정한다 — 설명이 1·2줄이어도 카드마다 RankInfoArea 세로 크기가 같게 보이도록.
+          (line-height 토큰 × 줄 수 = 최소 높이. 1em = 폰트 크기 기준.) */}
+      <span
+        className="typo-subtitle"
+        style={{
+          color: cPrimary,
+          width: '100%',
+          wordBreak: 'keep-all',
+          textAlign: 'left',
+          display: 'block',
+          minHeight: `calc(var(--typo-subtitle-line-height) * ${RAW.descMaxLines}em)`,
+        }}
+      >
         {description}
       </span>
     </div>

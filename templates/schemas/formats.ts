@@ -95,4 +95,24 @@ export const formats: Record<string, FormatSpec> = {
     format: 'png',
     maxFileSizeKB: 150,
   }),
+  // 랭킹 캐러셀 전용 출력 규격 — 인스타 4:5(2160×2700) 단독. 구글 비율은 생성하지 않는다.
+  'insta-4x5': formatSpec.parse({
+    id: 'insta-4x5',
+    ratio: '4:5',
+    w: 2160,
+    h: 2700,
+    placements: ['instagram_feed'],
+    format: 'jpg',
+    maxFileSizeKB: 5120,
+  }),
+}
+
+/**
+ * 캐러셀 종류 → 출력 포맷 id 목록.
+ *
+ * 랭킹(메타/인스타 단독)은 insta-4x5 하나만 낸다 — 구글 비율(1.91:1·1:1·9:16·로고) 매트릭스 없음.
+ * auction/aptarea 의 포맷 매트릭스(m1~m4)는 기존 파이프라인 그대로 두고 여기서 건드리지 않는다.
+ */
+export const carouselFormats: Record<string, string[]> = {
+  rankingcarousel: ['insta-4x5'],
 }

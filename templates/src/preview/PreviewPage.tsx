@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { buildCardList } from '../cards/Carousel'
+import { buildRankingCardList } from '../cards/RankingCarousel'
 import { formats } from '../../schemas/formats'
 import { FormatM1, FormatM2, FormatM4, deriveHero, type HeroData } from '../formats'
 import { parseMd, MdParseError, type ParseResult } from './parseMd'
@@ -97,11 +98,13 @@ export default function PreviewPage() {
   }, [selected])
 
   const result = parsed.result
-  const cards = result ? buildCardList(result.config) : []
+  // 랭킹은 별도 빌더/config 구조. auction·aptarea는 기존 캐러셀.
+  const cards = !result ? [] : result.kind === 'ranking' ? buildRankingCardList(result.config) : buildCardList(result.config)
   const totalCards = cards.length
-  const blurRows = result
-    ? result.config.content.flatMap((c) => c.rows.filter((r) => r.blur).map((r) => `${c.sectionTitle} · ${r.label}`))
-    : []
+  const blurRows =
+    result && result.kind === 'carousel'
+      ? result.config.content.flatMap((c) => c.rows.filter((r) => r.blur).map((r) => `${c.sectionTitle} · ${r.label}`))
+      : []
 
   // 플랫폼 소재 그룹: 콘텐츠 MD별로 파싱 → 캐러셀과 동일한 config(썸네일 일러스트 포함)로 히어로.
   // 그룹 라벨 = 브랜드(리치고 단지/경매 브리핑).
@@ -110,6 +113,8 @@ export default function PreviewPage() {
       FILE_NAMES.map((f) => {
         try {
           const r = parseMd(MD_FILES[f])
+          // 랭킹은 플랫폼 소재(m1/m2/m4)를 만들지 않는다 — 인스타 4:5 캐러셀 단독.
+          if (r.kind !== 'carousel') return null
           return { label: r.config.brandLabel, hero: deriveHero(r.config) }
         } catch {
           return null
@@ -188,18 +193,26 @@ export default function PreviewPage() {
             <strong>파싱 요약</strong>
             <ul style={{ ...mono, fontSize: 13, margin: '8px 0 0', paddingLeft: 20, lineHeight: 1.8 }}>
               <li>template: <b>{result.summary.template}</b></li>
-              <li>theme: <b>{result.summary.theme}</b></li>
+              {result.kind === 'carousel' && <li>theme: <b>{result.summary.theme}</b></li>}
+              {result.kind === 'ranking' && (
+                <>
+                  <li>channel: <b>{result.summary.channel}</b></li>
+                  <li>format: <b>{result.summary.format}</b> (인스타 4:5 단독 · 구글 소재 없음)</li>
+                </>
+              )}
               <li>brandLabel: <b>{result.summary.brandLabel}</b></li>
               <li>content 카드 수: <b>{result.summary.contentCount}</b> · 총 <b>{totalCards}</b>장 (pagination 1/{totalCards}…{totalCards}/{totalCards})</li>
-              <li>blur 처리 행: {blurRows.length > 0 ? blurRows.join(', ') : '없음'}</li>
+              {result.kind === 'carousel' && <li>blur 처리 행: {blurRows.length > 0 ? blurRows.join(', ') : '없음'}</li>}
             </ul>
           </div>
         )}
 
-        {/* 마스터 캐러셀(M3) 라벨 + 실제 크기 배지 */}
+        {/* 캐러셀 라벨 + 실제 크기 배지 */}
         {result && (
           <>
-            <h2 style={{ fontSize: 18, margin: '4px 0 4px', color: '#fff' }}>마스터 캐러셀 (M3)</h2>
+            <h2 style={{ fontSize: 18, margin: '4px 0 4px', color: '#fff' }}>
+              {result.kind === 'ranking' ? '랭킹 캐러셀 (인스타 4:5)' : '마스터 캐러셀 (M3)'}
+            </h2>
             <div style={{ ...mono, fontSize: 13, color: MUTED, marginBottom: 8 }}>
               카드 {CARD_W}×{CARD_H} · {Math.round(SCALE * 100)}% · 좌우 스크롤
             </div>
@@ -223,16 +236,21 @@ export default function PreviewPage() {
       )}
 
       {/* 플랫폼 소재: 단지·경매 두 그룹, 각 m1/m2/m4(좌우 스크롤). m3·logo 히든. 테마 토글 반영.
-          일러스트는 캐러셀 썸네일과 매칭. */}
-      <div style={{ maxWidth: 1100, margin: '24px auto 12px' }}>
-        <h2 style={{ fontSize: 18, margin: '0 0 4px', color: '#fff' }}>플랫폼 소재 (M1·M2·M4)</h2>
-        <p style={{ ...mono, fontSize: 12, color: MUTED, margin: 0 }}>
-          서브·훅·설명 + 썸네일 일러스트 · {Math.round(FORMAT_SCALE * 100)}% 축소 · m3(마스터=캐러셀)·logo 히든
-        </p>
-      </div>
-      {platformGroups.map((g) => (
-        <PlatformGroup key={g.label} label={g.label} hero={g.hero} />
-      ))}
+          일러스트는 캐러셀 썸네일과 매칭.
+          랭킹 MD 선택 시에는 숨긴다 — 랭킹은 인스타 4:5 캐러셀 단독(플랫폼 소재 없음). */}
+      {result?.kind !== 'ranking' && (
+        <>
+          <div style={{ maxWidth: 1100, margin: '24px auto 12px' }}>
+            <h2 style={{ fontSize: 18, margin: '0 0 4px', color: '#fff' }}>플랫폼 소재 (M1·M2·M4)</h2>
+            <p style={{ ...mono, fontSize: 12, color: MUTED, margin: 0 }}>
+              서브·훅·설명 + 썸네일 일러스트 · {Math.round(FORMAT_SCALE * 100)}% 축소 · m3(마스터=캐러셀)·logo 히든
+            </p>
+          </div>
+          {platformGroups.map((g) => (
+            <PlatformGroup key={g.label} label={g.label} hero={g.hero} />
+          ))}
+        </>
+      )}
     </div>
   )
 }

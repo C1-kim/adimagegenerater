@@ -5,40 +5,72 @@ import auctionEndingIllust from '../assets/figma/auction-ending-illust.png'
 import aptareaEndingIllust from '../assets/figma/aptarea-ending-illust.png'
 import { aptareaPredictionCard, DEFAULT_PREDICTION_BASIS } from '../cards/aptareaLastCard'
 import { detectIllustVariant, type ThumbnailIllustVariant } from '../components/ThumbnailIllust'
-import type { CarouselConfig, ContentData, RowData, Theme } from '../cards/types'
+import type {
+  CarouselConfig,
+  ContentData,
+  RankContentData,
+  RankEndingData,
+  RankThumbnailData,
+  RankingConfig,
+  RowData,
+  Theme,
+} from '../cards/types'
 
 /**
  * MD(YAML frontmatter) → 캐러셀 config 파서.
  *
  * MD 값은 반드시 이 파서를 거쳐 config로만 주입한다(하드코딩 금지).
  * 형식이 어긋나면 어떤 필드가 문제인지 MdParseError로 명확히 던진다.
+ * template 에 따라 라우팅: auction/aptarea = 기존 캐러셀, ranking = 랭킹 캐러셀(구조가 다르다).
  */
 
 export class MdParseError extends Error {}
 
-export type TemplateId = 'auction' | 'aptarea'
+export type TemplateId = 'auction' | 'aptarea' | 'ranking'
+/** 기존(캐러셀) 템플릿 — auction/aptarea 는 공통 CarouselConfig 구조. */
+type CarouselTemplateId = 'auction' | 'aptarea'
 
 /** 파싱 요약(스왑 검증 표시용). */
 export interface ParsedSummary {
-  template: TemplateId
+  template: CarouselTemplateId
   theme: Theme
   brandLabel: string
   contentCount: number
 }
 
-export interface ParseResult {
+/** 랭킹 파싱 요약. */
+export interface RankingSummary {
+  template: 'ranking'
+  channel: string
+  format: string
+  brandLabel: string
+  contentCount: number
+}
+
+/** 기존 캐러셀(auction/aptarea) 파싱 결과. */
+export interface CarouselParseResult {
+  kind: 'carousel'
   config: CarouselConfig
   summary: ParsedSummary
 }
 
+/** 랭킹 캐러셀 파싱 결과. */
+export interface RankingParseResult {
+  kind: 'ranking'
+  config: RankingConfig
+  summary: RankingSummary
+}
+
+export type ParseResult = CarouselParseResult | RankingParseResult
+
 /** 템플릿별 기본 썸네일 일러스트. MD에 경로가 없으면 이걸 쓴다. */
-const DEFAULT_ILLUST: Record<TemplateId, string> = {
+const DEFAULT_ILLUST: Record<CarouselTemplateId, string> = {
   auction: auctionIllust,
   aptarea: aptareaIllust,
 }
 
 /** 템플릿별 엔딩 일러스트. */
-const ENDING_ILLUST: Record<TemplateId, string> = {
+const ENDING_ILLUST: Record<CarouselTemplateId, string> = {
   auction: auctionEndingIllust,
   aptarea: aptareaEndingIllust,
 }
@@ -106,6 +138,83 @@ function asOptStringArray(v: unknown, field: string): string[] {
   return v.map((s) => normalizeYears(String(s).trim()))
 }
 
+function asNumber(v: unknown, field: string): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) {
+    throw new MdParseError(`'${field}'는 숫자여야 합니다`)
+  }
+  return v
+}
+
+function asNumberArray(v: unknown, field: string): number[] {
+  if (!Array.isArray(v) || v.length < 2 || v.some((x) => typeof x !== 'number' || !Number.isFinite(x))) {
+    throw new MdParseError(`'${field}'는 숫자 2개 이상의 배열이어야 합니다`)
+  }
+  return v as number[]
+}
+
+/** 랭킹 콘텐츠(단지 1개 = 카드 1장) 파싱. */
+function parseRankContent(raw: unknown): RankContentData[] {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    throw new MdParseError(`'content'는 비어있지 않은 배열이어야 합니다`)
+  }
+  return raw.map((c, i) => {
+    if (c == null || typeof c !== 'object') throw new MdParseError(`'content[${i}]'가 객체가 아닙니다`)
+    const card = c as Record<string, unknown>
+    const ctx = `content[${i}]`
+    // bgImage: "placeholder.jpg"(더미)면 undefined → BgImage 기본(낮) 사진 사용. 그 외엔 그대로 src.
+    const rawBg = typeof card.bgImage === 'string' ? card.bgImage.trim() : ''
+    const bgImage = rawBg === '' || rawBg === 'placeholder.jpg' ? undefined : rawBg
+    // mood: 지금은 "낮"만 허용.
+    const mood = typeof card.mood === 'string' && card.mood.trim() !== '' ? card.mood.trim() : '낮'
+    if (mood !== '낮') throw new MdParseError(`'${ctx}.mood'는 현재 "낮"만 지원합니다 (받은 값: ${mood})`)
+    return {
+      rank: asNumber(card.rank, `${ctx}.rank`),
+      aptaddress: asString(card.aptaddress, `${ctx}.aptaddress`),
+      aptname: asString(card.aptname, `${ctx}.aptname`),
+      value: asString(card.value, `${ctx}.value`),
+      graph: asNumberArray(card.graph, `${ctx}.graph`),
+      description: asString(card.description, `${ctx}.description`),
+      bgImage,
+      mood,
+    }
+  })
+}
+
+/** 랭킹 캐러셀(메타/인스타 단독) 파싱. auction/aptarea 와 config 구조가 다르다. */
+function parseRanking(r: Record<string, unknown>): RankingParseResult {
+  const channel = asString(r.channel, 'channel')
+  if (channel !== 'meta') throw new MdParseError(`ranking의 'channel'은 "meta"여야 합니다 (받은 값: ${channel})`)
+  const format = asString(r.format, 'format')
+  if (format !== 'insta-4x5') throw new MdParseError(`ranking의 'format'은 "insta-4x5"여야 합니다 (받은 값: ${format})`)
+  const brandLabel = asString(r.brandLabel, 'brandLabel')
+
+  // thumbnail
+  if (r.thumbnail == null || typeof r.thumbnail !== 'object') throw new MdParseError(`'thumbnail'이 없습니다`)
+  const th = r.thumbnail as Record<string, unknown>
+  const thumbnail: RankThumbnailData = {
+    dateBadge: asString(th.dateBadge, 'thumbnail.dateBadge'),
+    hook: asString(th.hook, 'thumbnail.hook'),
+    sub: asString(th.sub, 'thumbnail.sub'),
+  }
+
+  const content = parseRankContent(r.content)
+
+  // ending
+  if (r.ending == null || typeof r.ending !== 'object') throw new MdParseError(`'ending'이 없습니다`)
+  const en = r.ending as Record<string, unknown>
+  const ending: RankEndingData = {
+    copy: asString(en.copy, 'ending.copy'),
+    buttonText: asString(en.buttonText, 'ending.buttonText'),
+  }
+
+  const config: RankingConfig = { channel: 'meta', format: 'insta-4x5', brandLabel, thumbnail, content, ending }
+  return {
+    kind: 'ranking',
+    config,
+    summary: { template: 'ranking', channel, format, brandLabel, contentCount: content.length },
+  }
+}
+
 function parseRows(raw: unknown, ctx: string): RowData[] {
   if (!Array.isArray(raw) || raw.length === 0) {
     throw new MdParseError(`'${ctx}.rows'는 비어있지 않은 배열이어야 합니다`)
@@ -169,8 +278,9 @@ export function parseMd(md: string): ParseResult {
   const r = raw as Record<string, unknown>
 
   const template = asString(r.template, 'template')
+  if (template === 'ranking') return parseRanking(r)
   if (template !== 'auction' && template !== 'aptarea') {
-    throw new MdParseError(`'template'는 "auction" 또는 "aptarea"여야 합니다 (받은 값: ${template})`)
+    throw new MdParseError(`'template'는 "auction", "aptarea", "ranking" 중 하나여야 합니다 (받은 값: ${template})`)
   }
   const theme = asString(r.theme, 'theme')
   if (theme !== 'blue' && theme !== 'purple') {
@@ -246,6 +356,7 @@ export function parseMd(md: string): ParseResult {
   }
 
   return {
+    kind: 'carousel',
     config,
     summary: { template, theme, brandLabel, contentCount: config.content.length },
   }

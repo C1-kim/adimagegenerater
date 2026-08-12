@@ -31,7 +31,7 @@ export default function BG({ variant = 'blue', children }: BGProps) {
     >
       {variant === '워터마크' ? (
         // 흰 바탕 + 중앙 옅은 Richgo 워터마크(집 아이콘 + 워드마크). Figma 241:4794 실측.
-        <div style={{ position: 'absolute', left: '50%', top: 'calc(50% - 109px)', transform: 'translate(-50%, -50%)', width: 646.791, height: 642, opacity: 0.06 }} aria-hidden>
+        <div style={{ position: 'absolute', left: '50%', top: 'calc(50% - 109px)', transform: 'translate(-50%, -50%)', width: 646.791, height: 642, opacity: 0.12 }} aria-hidden>
           <img src={wmHouse} alt="" style={{ position: 'absolute', left: 114.99, top: 0, width: 420.473, height: 335.373, display: 'block' }} />
           <img src={wmLogo} alt="" style={{ position: 'absolute', left: 0, top: 373.7, width: 646.791, height: 268.299, display: 'block' }} />
         </div>

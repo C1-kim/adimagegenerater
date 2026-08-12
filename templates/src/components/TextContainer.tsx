@@ -18,8 +18,6 @@ export interface TextContainerProps {
   text?: string
   /** Variant2 타이틀. */
   title?: string
-  /** Variant2 본문(\n 줄바꿈). */
-  body?: string
   /** Variant2 라벨 뱃지(가변, wrap). */
   badges?: string[]
 }
@@ -39,7 +37,7 @@ const boxBase: React.CSSProperties = {
   boxSizing: 'border-box',
 }
 
-export default function TextContainer({ variant = 'Default', text, title, body, badges }: TextContainerProps) {
+export default function TextContainer({ variant = 'Default', text, title, badges }: TextContainerProps) {
   if (variant === 'Variant2') {
     return (
       <div data-node-id="241:4936" style={{ ...boxBase, justifyContent: 'flex-start', gap: 32 }}>
@@ -47,12 +45,6 @@ export default function TextContainer({ variant = 'Default', text, title, body, 
         {title != null && (
           <p style={{ margin: 0, width: '100%', fontFamily: 'var(--typo-badge-label-family)', fontWeight: 600, fontSize: 52, lineHeight: 1.5, letterSpacing: '-1.04px', color: 'var(--color-foreground-neutral-secondary)', wordBreak: 'keep-all', textAlign: 'left' }}>
             {title}
-          </p>
-        )}
-        {/* 본문: SUIT SemiBold 60, secondary (\n → 줄바꿈) */}
-        {body != null && (
-          <p style={{ margin: 0, width: '100%', fontFamily: 'var(--typo-badge-label-family)', fontWeight: 600, fontSize: 60, lineHeight: 1.5, letterSpacing: '-1.2px', color: 'var(--color-foreground-neutral-secondary)', whiteSpace: 'pre-line', wordBreak: 'keep-all', textAlign: 'left' }}>
-            {body}
           </p>
         )}
         {/* 라벨 뱃지: flex-wrap gap32. 각 뱃지 bg surface-intense, radius-small, px24 py(compact) */}

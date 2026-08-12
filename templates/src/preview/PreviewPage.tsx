@@ -117,8 +117,8 @@ export default function PreviewPage() {
                   month={result.config.calendar.month}
                   events={result.config.calendar.events}
                   holidays={result.config.calendar.holidays}
+                  highlights={result.config.calendar.highlights}
                   title={result.config.textcontainer.title}
-                  body={result.config.textcontainer.body}
                   badges={result.config.textcontainer.badges}
                 />
               ),

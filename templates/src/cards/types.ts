@@ -113,6 +113,12 @@ export interface CalendarEventData {
   image?: string
 }
 
+/** 청약 시작~마감 구간(양끝 포함). 구간 내 셀에 배경. */
+export interface CalendarHighlightData {
+  start: number
+  end: number
+}
+
 /** 달력 포스트 config. 메타/인스타 4:5 단일 페이지. */
 export interface CalendarPostConfig {
   channel: 'meta'
@@ -123,10 +129,10 @@ export interface CalendarPostConfig {
     month: number // 1-12
     holidays: number[]
     events: CalendarEventData[]
+    highlights: CalendarHighlightData[]
   }
   textcontainer: {
     title: string
-    body: string
     badges: string[]
   }
 }

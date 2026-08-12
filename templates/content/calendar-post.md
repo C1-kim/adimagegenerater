@@ -8,7 +8,7 @@ brandLabel: 리치고 부동산 캘린더
 # ── 달력 본체 ──
 calendar:
   year: 2026
-  month: 4                 # 그리드는 년·월로 자동 생성(1일 요일·일수·전후월 스필오버)
+  month: 9                 # 그리드는 년·월로 자동 생성(1일 요일·일수·전후월 스필오버)
   # 주말(토·일)은 자동 빨강. 아래는 추가 공휴일(평일이지만 빨강 처리).
   holidays: []
   # 일정: date에 매칭. 기본 type=text. 이미지 일정은 image 필드 사용.
@@ -20,14 +20,16 @@ calendar:
     - { date: 15, text: "송파/특공\n마감" }
     - { date: 21, text: "분당 청약" }
     - { date: 23, text: "분당 마감" }
+  # 청약 시작~마감 구간(구간 내 날짜 셀에 배경). 강일 7~10, 송파 14~15, 분당 21~23.
+  highlights:
+    - { start: 7,  end: 10 }
+    - { start: 14, end: 15 }
+    - { start: 21, end: 23 }
 
 # ── 하단 텍스트 (textcontainer Variant2 = 타이틀+본문+라벨 뱃지) ──
 textcontainer:
   variant: Variant2
   title: 이번 달 청약 캘린더
-  body: |
-    놓치면 안 되는 이번 달 주요 청약·마감 일정.
-    관심 단지 일정을 미리 체크하세요.
   badges:
     - 강일/토지임대
     - 송파/특공

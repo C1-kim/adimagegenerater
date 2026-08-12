@@ -7,6 +7,7 @@ import { aptareaPredictionCard, DEFAULT_PREDICTION_BASIS } from '../cards/aptare
 import { detectIllustVariant, type ThumbnailIllustVariant } from '../components/ThumbnailIllust'
 import type {
   CalendarEventData,
+  CalendarHighlightData,
   CalendarPostConfig,
   CarouselConfig,
   ContentData,
@@ -256,6 +257,20 @@ function parseCalendarEvents(raw: unknown): CalendarEventData[] {
   })
 }
 
+/** 청약 시작~마감 구간 파싱. */
+function parseCalendarHighlights(raw: unknown): CalendarHighlightData[] {
+  if (raw == null) return []
+  if (!Array.isArray(raw)) throw new MdParseError(`'calendar.highlights'는 배열이어야 합니다`)
+  return raw.map((h, i) => {
+    if (h == null || typeof h !== 'object') throw new MdParseError(`'calendar.highlights[${i}]'가 객체가 아닙니다`)
+    const hl = h as Record<string, unknown>
+    const start = asNumber(hl.start, `calendar.highlights[${i}].start`)
+    const end = asNumber(hl.end, `calendar.highlights[${i}].end`)
+    if (end < start) throw new MdParseError(`'calendar.highlights[${i}]'는 end >= start 여야 합니다`)
+    return { start, end }
+  })
+}
+
 /** 달력 단일 포스트(메타/인스타 단독) 파싱. 캐러셀이 아닌 1장짜리 템플릿. */
 function parseCalendar(r: Record<string, unknown>): CalendarParseResult {
   const channel = asString(r.channel, 'channel')
@@ -272,20 +287,20 @@ function parseCalendar(r: Record<string, unknown>): CalendarParseResult {
   if (month < 1 || month > 12) throw new MdParseError(`'calendar.month'는 1~12 여야 합니다 (받은 값: ${month})`)
   const holidays = asOptNumberArray(cal.holidays, 'calendar.holidays')
   const events = parseCalendarEvents(cal.events)
+  const highlights = parseCalendarHighlights(cal.highlights)
 
   // textcontainer(Variant2)
   if (r.textcontainer == null || typeof r.textcontainer !== 'object') throw new MdParseError(`'textcontainer'가 없습니다`)
   const tc = r.textcontainer as Record<string, unknown>
   const title = asString(tc.title, 'textcontainer.title')
-  const body = asString(tc.body, 'textcontainer.body')
   const badges = asOptStringArray(tc.badges, 'textcontainer.badges')
 
   const config: CalendarPostConfig = {
     channel: 'meta',
     format: 'insta-4x5',
     brandLabel,
-    calendar: { year, month, holidays, events },
-    textcontainer: { title, body, badges },
+    calendar: { year, month, holidays, events, highlights },
+    textcontainer: { title, badges },
   }
   return {
     kind: 'calendar',

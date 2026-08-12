@@ -1,10 +1,10 @@
-# content/ — 광고 소재 MD 작성 가이드
+# 광고 소재 MD 작성 가이드 (content/)
 
-이 폴더의 `*.md` 는 **YAML frontmatter** 로 광고 카피/데이터를 담는다.
-파서(`src/preview/parseMd.ts`)가 읽어 config 로 만들고, 카드 컴포넌트의 **슬롯**에 값만 갈아끼운다.
+`templates/content/*.md` 는 **YAML frontmatter** 로 광고 카피/데이터를 담는다.
+파서(`templates/src/preview/parseMd.ts`)가 읽어 config 로 만들고, 카드 컴포넌트의 **슬롯**에 값만 갈아끼운다.
 디자인(레이아웃·색·간격)은 코드가 고정하므로, **여기서 바꾸는 건 텍스트·데이터뿐**이다.
 
-미리보기: dev 서버(`pnpm dev`) → `http://localhost:5173/?preview` → 드롭다운에서 파일 선택.
+미리보기: `templates` 에서 dev 서버(`pnpm dev`) → `http://localhost:5173/?preview` → 드롭다운에서 파일 선택.
 값을 바꾸면 즉시 반영되고, 형식이 틀리면 **어느 필드가 문제인지 한국어 에러**로 알려준다.
 
 이 문서는 **`template: ranking`(랭킹 캐러셀)** 기준이다. auction/aptarea 는 각 예시 MD를 참고.
@@ -103,7 +103,7 @@ ending:
 ---
 ```
 
-콘텐츠 카드를 늘리려면 `content:` 배열에 항목을 더한다(5개면 총 7장). 실제 예시는 `ranking-seoul-lowindex.md` 참고.
+콘텐츠 카드를 늘리려면 `content:` 배열에 항목을 더한다(5개면 총 7장). 실제 예시는 `templates/content/ranking-seoul-lowindex.md` 참고.
 
 ---
 

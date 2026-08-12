@@ -10,6 +10,7 @@
 - **유형(AK1~4, FK1~4)** = 캐러셀 단위. → [concept-matrix.md](./concept-matrix.md)
 - **캐러셀 구조** = thumbnail + content×N + ending. → [carousel-structure.md](./carousel-structure.md)
 - **모듈(8종)** = 재사용 블록. → [modules.md](./modules.md)
+- **MD 작성법** = content/ MD로 슬롯 채우기(랭킹 스키마·규칙). → [content-md-guide.md](./content-md-guide.md)
 
 ## 템플릿 케이스 목록
 

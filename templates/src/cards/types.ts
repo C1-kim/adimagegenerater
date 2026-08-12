@@ -101,3 +101,32 @@ export interface RankCardCommon {
   brandLabel: string
   pagination: string // "N/총"
 }
+
+// ─────────────────────────────────────────────────────────────
+// 달력 단일 포스트(calendarpost) — 캐러셀이 아닌 1장짜리.
+// ─────────────────────────────────────────────────────────────
+
+/** 달력 일정(날짜별). */
+export interface CalendarEventData {
+  date: number
+  text?: string
+  image?: string
+}
+
+/** 달력 포스트 config. 메타/인스타 4:5 단일 페이지. */
+export interface CalendarPostConfig {
+  channel: 'meta'
+  format: 'insta-4x5'
+  brandLabel: string
+  calendar: {
+    year: number
+    month: number // 1-12
+    holidays: number[]
+    events: CalendarEventData[]
+  }
+  textcontainer: {
+    title: string
+    body: string
+    badges: string[]
+  }
+}

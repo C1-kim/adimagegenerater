@@ -115,4 +115,5 @@ export const formats: Record<string, FormatSpec> = {
  */
 export const carouselFormats: Record<string, string[]> = {
   rankingcarousel: ['insta-4x5'],
+  calendarpost: ['insta-4x5'], // 달력 단일 포스트도 인스타 4:5 단독
 }

@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { buildCardList } from '../cards/Carousel'
 import { buildRankingCardList } from '../cards/RankingCarousel'
+import CalendarPost from '../cards/CalendarPost'
 import { formats } from '../../schemas/formats'
 import { FormatM1, FormatM2, FormatM4, deriveHero, type HeroData } from '../formats'
 import { parseMd, MdParseError, type ParseResult } from './parseMd'
@@ -81,13 +82,6 @@ export default function PreviewPage() {
   const [selected, setSelected] = useState(FILE_NAMES[0] ?? '')
   const [mode, setMode] = useState<Mode>('dark') // 다크모드 디폴트
 
-  // 토글 → html[data-theme] 세팅. 카드의 --color-* 변수가 캐스케이드로 다크 오버라이드를 받는다.
-  useEffect(() => {
-    const root = document.documentElement
-    if (mode === 'dark') root.dataset.theme = 'dark'
-    else delete root.dataset.theme
-  }, [mode])
-
   const parsed: { result?: ParseResult; error?: string } = useMemo(() => {
     if (!selected) return { error: '선택된 MD가 없습니다' }
     try {
@@ -97,9 +91,40 @@ export default function PreviewPage() {
     }
   }, [selected])
 
+  // 토글 → html[data-theme] 세팅. 카드의 --color-* 변수가 캐스케이드로 다크 오버라이드를 받는다.
+  // 달력 포스트는 흰 배경(워터마크) 라이트 전용 — 다크 토글과 무관하게 항상 라이트로 렌더.
+  useEffect(() => {
+    const root = document.documentElement
+    const forceLight = parsed.result?.kind === 'calendar'
+    if (mode === 'dark' && !forceLight) root.dataset.theme = 'dark'
+    else delete root.dataset.theme
+  }, [mode, parsed])
+
   const result = parsed.result
-  // 랭킹은 별도 빌더/config 구조. auction·aptarea는 기존 캐러셀.
-  const cards = !result ? [] : result.kind === 'ranking' ? buildRankingCardList(result.config, mode) : buildCardList(result.config)
+  // 랭킹은 별도 빌더, 달력은 단일 포스트 1장. auction·aptarea는 기존 캐러셀.
+  const cards = !result
+    ? []
+    : result.kind === 'ranking'
+      ? buildRankingCardList(result.config, mode)
+      : result.kind === 'calendar'
+        ? [
+            {
+              key: 'calendar',
+              node: (
+                <CalendarPost
+                  brandLabel={result.config.brandLabel}
+                  year={result.config.calendar.year}
+                  month={result.config.calendar.month}
+                  events={result.config.calendar.events}
+                  holidays={result.config.calendar.holidays}
+                  title={result.config.textcontainer.title}
+                  body={result.config.textcontainer.body}
+                  badges={result.config.textcontainer.badges}
+                />
+              ),
+            },
+          ]
+        : buildCardList(result.config)
   const totalCards = cards.length
   const blurRows =
     result && result.kind === 'carousel'
@@ -200,8 +225,18 @@ export default function PreviewPage() {
                   <li>format: <b>{result.summary.format}</b> (인스타 4:5 단독 · 구글 소재 없음)</li>
                 </>
               )}
+              {result.kind === 'calendar' && (
+                <>
+                  <li>channel: <b>{result.summary.channel}</b></li>
+                  <li>format: <b>{result.summary.format}</b> (인스타 4:5 단일 포스트 · 구글 소재 없음)</li>
+                </>
+              )}
               <li>brandLabel: <b>{result.summary.brandLabel}</b></li>
-              <li>content 카드 수: <b>{result.summary.contentCount}</b> · 총 <b>{totalCards}</b>장 (pagination 1/{totalCards}…{totalCards}/{totalCards})</li>
+              {result.kind === 'calendar' ? (
+                <li>일정: <b>{result.summary.eventCount}</b>개 · 단일 포스트 <b>1</b>장</li>
+              ) : (
+                <li>content 카드 수: <b>{result.summary.contentCount}</b> · 총 <b>{totalCards}</b>장 (pagination 1/{totalCards}…{totalCards}/{totalCards})</li>
+              )}
               {result.kind === 'carousel' && <li>blur 처리 행: {blurRows.length > 0 ? blurRows.join(', ') : '없음'}</li>}
             </ul>
           </div>
@@ -211,7 +246,7 @@ export default function PreviewPage() {
         {result && (
           <>
             <h2 style={{ fontSize: 18, margin: '4px 0 4px', color: '#fff' }}>
-              {result.kind === 'ranking' ? '랭킹 캐러셀 (인스타 4:5)' : '마스터 캐러셀 (M3)'}
+              {result.kind === 'ranking' ? '랭킹 캐러셀 (인스타 4:5)' : result.kind === 'calendar' ? '달력 포스트 (인스타 4:5)' : '마스터 캐러셀 (M3)'}
             </h2>
             <div style={{ ...mono, fontSize: 13, color: MUTED, marginBottom: 8 }}>
               카드 {CARD_W}×{CARD_H} · {Math.round(SCALE * 100)}% · 좌우 스크롤
@@ -237,8 +272,8 @@ export default function PreviewPage() {
 
       {/* 플랫폼 소재: 단지·경매 두 그룹, 각 m1/m2/m4(좌우 스크롤). m3·logo 히든. 테마 토글 반영.
           일러스트는 캐러셀 썸네일과 매칭.
-          랭킹 MD 선택 시에는 숨긴다 — 랭킹은 인스타 4:5 캐러셀 단독(플랫폼 소재 없음). */}
-      {result?.kind !== 'ranking' && (
+          랭킹·달력 MD 선택 시에는 숨긴다 — 인스타 4:5 단독(플랫폼 소재 없음). */}
+      {result?.kind === 'carousel' && (
         <>
           <div style={{ maxWidth: 1100, margin: '24px auto 12px' }}>
             <h2 style={{ fontSize: 18, margin: '0 0 4px', color: '#fff' }}>플랫폼 소재 (M1·M2·M4)</h2>

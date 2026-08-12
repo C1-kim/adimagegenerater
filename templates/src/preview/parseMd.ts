@@ -6,6 +6,8 @@ import aptareaEndingIllust from '../assets/figma/aptarea-ending-illust.png'
 import { aptareaPredictionCard, DEFAULT_PREDICTION_BASIS } from '../cards/aptareaLastCard'
 import { detectIllustVariant, type ThumbnailIllustVariant } from '../components/ThumbnailIllust'
 import type {
+  CalendarEventData,
+  CalendarPostConfig,
   CarouselConfig,
   ContentData,
   RankContentData,
@@ -26,7 +28,7 @@ import type {
 
 export class MdParseError extends Error {}
 
-export type TemplateId = 'auction' | 'aptarea' | 'ranking'
+export type TemplateId = 'auction' | 'aptarea' | 'ranking' | 'calendar'
 /** 기존(캐러셀) 템플릿 — auction/aptarea 는 공통 CarouselConfig 구조. */
 type CarouselTemplateId = 'auction' | 'aptarea'
 
@@ -61,7 +63,23 @@ export interface RankingParseResult {
   summary: RankingSummary
 }
 
-export type ParseResult = CarouselParseResult | RankingParseResult
+/** 달력 포스트 파싱 요약. */
+export interface CalendarSummary {
+  template: 'calendar'
+  channel: string
+  format: string
+  brandLabel: string
+  eventCount: number
+}
+
+/** 달력 단일 포스트 파싱 결과. */
+export interface CalendarParseResult {
+  kind: 'calendar'
+  config: CalendarPostConfig
+  summary: CalendarSummary
+}
+
+export type ParseResult = CarouselParseResult | RankingParseResult | CalendarParseResult
 
 /** 템플릿별 기본 썸네일 일러스트. MD에 경로가 없으면 이걸 쓴다. */
 const DEFAULT_ILLUST: Record<CarouselTemplateId, string> = {
@@ -215,6 +233,67 @@ function parseRanking(r: Record<string, unknown>): RankingParseResult {
   }
 }
 
+/** 숫자 배열(0개 이상 허용). holidays 등 선택 필드용. */
+function asOptNumberArray(v: unknown, field: string): number[] {
+  if (v == null) return []
+  if (!Array.isArray(v) || v.some((x) => typeof x !== 'number' || !Number.isFinite(x))) {
+    throw new MdParseError(`'${field}'는 숫자 배열이어야 합니다`)
+  }
+  return v as number[]
+}
+
+/** 달력 일정(날짜별) 파싱. */
+function parseCalendarEvents(raw: unknown): CalendarEventData[] {
+  if (raw == null) return []
+  if (!Array.isArray(raw)) throw new MdParseError(`'calendar.events'는 배열이어야 합니다`)
+  return raw.map((e, i) => {
+    if (e == null || typeof e !== 'object') throw new MdParseError(`'calendar.events[${i}]'가 객체가 아닙니다`)
+    const ev = e as Record<string, unknown>
+    const out: CalendarEventData = { date: asNumber(ev.date, `calendar.events[${i}].date`) }
+    if (ev.text != null) out.text = asString(ev.text, `calendar.events[${i}].text`)
+    if (ev.image != null) out.image = asString(ev.image, `calendar.events[${i}].image`)
+    return out
+  })
+}
+
+/** 달력 단일 포스트(메타/인스타 단독) 파싱. 캐러셀이 아닌 1장짜리 템플릿. */
+function parseCalendar(r: Record<string, unknown>): CalendarParseResult {
+  const channel = asString(r.channel, 'channel')
+  if (channel !== 'meta') throw new MdParseError(`calendar의 'channel'은 "meta"여야 합니다 (받은 값: ${channel})`)
+  const format = asString(r.format, 'format')
+  if (format !== 'insta-4x5') throw new MdParseError(`calendar의 'format'은 "insta-4x5"여야 합니다 (받은 값: ${format})`)
+  const brandLabel = asString(r.brandLabel, 'brandLabel')
+
+  // calendar 본체
+  if (r.calendar == null || typeof r.calendar !== 'object') throw new MdParseError(`'calendar'가 없습니다`)
+  const cal = r.calendar as Record<string, unknown>
+  const year = asNumber(cal.year, 'calendar.year')
+  const month = asNumber(cal.month, 'calendar.month')
+  if (month < 1 || month > 12) throw new MdParseError(`'calendar.month'는 1~12 여야 합니다 (받은 값: ${month})`)
+  const holidays = asOptNumberArray(cal.holidays, 'calendar.holidays')
+  const events = parseCalendarEvents(cal.events)
+
+  // textcontainer(Variant2)
+  if (r.textcontainer == null || typeof r.textcontainer !== 'object') throw new MdParseError(`'textcontainer'가 없습니다`)
+  const tc = r.textcontainer as Record<string, unknown>
+  const title = asString(tc.title, 'textcontainer.title')
+  const body = asString(tc.body, 'textcontainer.body')
+  const badges = asOptStringArray(tc.badges, 'textcontainer.badges')
+
+  const config: CalendarPostConfig = {
+    channel: 'meta',
+    format: 'insta-4x5',
+    brandLabel,
+    calendar: { year, month, holidays, events },
+    textcontainer: { title, body, badges },
+  }
+  return {
+    kind: 'calendar',
+    config,
+    summary: { template: 'calendar', channel, format, brandLabel, eventCount: events.length },
+  }
+}
+
 function parseRows(raw: unknown, ctx: string): RowData[] {
   if (!Array.isArray(raw) || raw.length === 0) {
     throw new MdParseError(`'${ctx}.rows'는 비어있지 않은 배열이어야 합니다`)
@@ -279,8 +358,9 @@ export function parseMd(md: string): ParseResult {
 
   const template = asString(r.template, 'template')
   if (template === 'ranking') return parseRanking(r)
+  if (template === 'calendar') return parseCalendar(r)
   if (template !== 'auction' && template !== 'aptarea') {
-    throw new MdParseError(`'template'는 "auction", "aptarea", "ranking" 중 하나여야 합니다 (받은 값: ${template})`)
+    throw new MdParseError(`'template'는 "auction", "aptarea", "ranking", "calendar" 중 하나여야 합니다 (받은 값: ${template})`)
   }
   const theme = asString(r.theme, 'theme')
   if (theme !== 'blue' && theme !== 'purple') {

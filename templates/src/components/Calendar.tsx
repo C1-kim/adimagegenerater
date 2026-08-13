@@ -36,7 +36,8 @@ export interface CalendarProps {
 
 const CAL_W = 1920 // raw (Figma)
 const CAL_H = 1594 // 전체 높이 고정(4·5·6줄 공통)
-const WEEKLABEL_H = 125 // 요일 헤더 높이. 나머지(1469)를 주 행이 flex로 균등 분배.
+const WEEKLABEL_H = 125 // 요일 헤더 높이. 나머지를 주 행이 flex로 균등 분배.
+const CAL_RADIUS = 48 // raw (Figma rounded 48, tokens 스케일에 없음 — TextContainer와 동일)
 
 interface Cell {
   day: number
@@ -75,7 +76,20 @@ export default function Calendar({ year, month, events = [], holidays = [], high
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
 
   return (
-    <div data-node-id="247:6189" style={{ width: CAL_W, height: CAL_H, display: 'flex', flexDirection: 'column' }}>
+    <div
+      data-node-id="247:6189"
+      style={{
+        width: CAL_W,
+        height: CAL_H,
+        display: 'flex',
+        flexDirection: 'column',
+        // 전체 외곽 테두리 + radius + 클립(요일헤더 상단 corner까지 둥글게). Figma 실측.
+        border: '4px solid var(--color-stroke-outline-standard)',
+        borderRadius: CAL_RADIUS,
+        overflow: 'hidden',
+        boxSizing: 'border-box',
+      }}
+    >
       {/* 요일 헤더(고정 높이) */}
       <div style={{ height: WEEKLABEL_H, flexShrink: 0 }}>
         <WeekLabel />

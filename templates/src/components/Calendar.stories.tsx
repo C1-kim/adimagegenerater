@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import Calendar from './Calendar'
 import { Scaled, Stack } from './_story-utils'
 
-const meta: Meta<typeof Calendar> = { title: 'Components/Calendar', component: Calendar }
+const meta: Meta<typeof Calendar> = { title: 'Organisms/Calendar', component: Calendar }
 export default meta
 type Story = StoryObj<typeof Calendar>
 

@@ -3,7 +3,7 @@ import Dim from './Dim'
 import BgImage from './BgImage'
 import { Scaled, Stack } from './_story-utils'
 
-const meta: Meta<typeof Dim> = { title: 'Components/Dim', component: Dim }
+const meta: Meta<typeof Dim> = { title: 'Atoms/Dim', component: Dim }
 export default meta
 type Story = StoryObj<typeof Dim>
 

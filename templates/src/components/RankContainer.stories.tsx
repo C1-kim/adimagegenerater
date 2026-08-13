@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import RankContainer from './RankContainer'
 
-const meta: Meta<typeof RankContainer> = { title: 'Components/RankContainer', component: RankContainer }
+const meta: Meta<typeof RankContainer> = { title: 'Atoms/RankContainer', component: RankContainer }
 export default meta
 type Story = StoryObj<typeof RankContainer>
 

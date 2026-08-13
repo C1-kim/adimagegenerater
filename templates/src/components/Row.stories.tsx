@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import Row from './Row'
 import { Scaled, Stack } from './_story-utils'
 
-const meta: Meta<typeof Row> = { title: 'Components/Row', component: Row }
+const meta: Meta<typeof Row> = { title: 'Molecules/Row', component: Row }
 export default meta
 type Story = StoryObj<typeof Row>
 

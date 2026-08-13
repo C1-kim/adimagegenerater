@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import BgImage from './BgImage'
 import { Scaled, Stack } from './_story-utils'
 
-const meta: Meta<typeof BgImage> = { title: 'Components/BgImage', component: BgImage }
+const meta: Meta<typeof BgImage> = { title: 'Atoms/BgImage', component: BgImage }
 export default meta
 type Story = StoryObj<typeof BgImage>
 

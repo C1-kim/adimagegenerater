@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import ButtonLarge from './ButtonLarge'
 import { Scaled, Stack } from './_story-utils'
 
-const meta: Meta<typeof ButtonLarge> = { title: 'Components/ButtonLarge', component: ButtonLarge }
+const meta: Meta<typeof ButtonLarge> = { title: 'Atoms/ButtonLarge', component: ButtonLarge }
 export default meta
 type Story = StoryObj<typeof ButtonLarge>
 

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import Header from './Header'
 import { Scaled, Stack } from './_story-utils'
 
-const meta: Meta<typeof Header> = { title: 'Components/Header', component: Header }
+const meta: Meta<typeof Header> = { title: 'Molecules/Header', component: Header }
 export default meta
 type Story = StoryObj<typeof Header>
 

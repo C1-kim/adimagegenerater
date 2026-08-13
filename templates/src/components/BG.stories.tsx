@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import BG from './BG'
 import { Scaled, Stack } from './_story-utils'
 
-const meta: Meta<typeof BG> = { title: 'Components/BG', component: BG }
+const meta: Meta<typeof BG> = { title: 'Organisms/BG', component: BG }
 export default meta
 type Story = StoryObj<typeof BG>
 

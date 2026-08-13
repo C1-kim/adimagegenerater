@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import TextContainer from './TextContainer'
 import { Scaled, Stack } from './_story-utils'
 
-const meta: Meta<typeof TextContainer> = { title: 'Components/TextContainer', component: TextContainer }
+const meta: Meta<typeof TextContainer> = { title: 'Organisms/TextContainer', component: TextContainer }
 export default meta
 type Story = StoryObj<typeof TextContainer>
 

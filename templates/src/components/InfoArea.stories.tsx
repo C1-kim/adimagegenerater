@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import InfoArea from './InfoArea'
 import { Scaled, Stack } from './_story-utils'
 
-const meta: Meta<typeof InfoArea> = { title: 'Components/InfoArea', component: InfoArea }
+const meta: Meta<typeof InfoArea> = { title: 'Organisms/InfoArea', component: InfoArea }
 export default meta
 type Story = StoryObj<typeof InfoArea>
 

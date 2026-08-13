@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import WeekLabel from './WeekLabel'
 import { Scaled, Stack } from './_story-utils'
 
-const meta: Meta<typeof WeekLabel> = { title: 'Components/WeekLabel', component: WeekLabel }
+const meta: Meta<typeof WeekLabel> = { title: 'Molecules/WeekLabel', component: WeekLabel }
 export default meta
 type Story = StoryObj<typeof WeekLabel>
 

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import RichgoLogo from './RichgoLogo'
 import { Scaled, Stack } from './_story-utils'
 
-const meta: Meta<typeof RichgoLogo> = { title: 'Components/RichgoLogo', component: RichgoLogo }
+const meta: Meta<typeof RichgoLogo> = { title: 'Atoms/RichgoLogo', component: RichgoLogo }
 export default meta
 type Story = StoryObj<typeof RichgoLogo>
 
